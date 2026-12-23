@@ -1,24 +1,20 @@
 ---
 /**
  * Quiet card (docs/DESIGN.md, "Card"): mono label in the accent color, Inter title, muted body.
- * Optional right-aligned mono badge for advisory scores or CVE counts.
+ * Static cards intentionally have no hover lift so non-links do not fake interactivity.
  * onMedia: translucent dark version for use on top of a gradient.
  */
 interface Props {
   label: string;
   title: string;
-  badge?: string | undefined;
   onMedia?: boolean;
   as?: "article" | "li" | "div";
 }
-const { label, title, badge, onMedia = false, as: Tag = "article" } = Astro.props;
+const { label, title, onMedia = false, as: Tag = "article" } = Astro.props;
 ---
 
 <Tag class:list={["card", { "card--media": onMedia }]}>
-  <div class="card__meta">
-    <span class="card__label">{label}</span>
-    {badge && <span class="card__badge">{badge}</span>}
-  </div>
+  <span class="card__label">{label}</span>
   <h3 class="card__title">{title}</h3>
   <div class="card__body">
     <slot />
@@ -34,52 +30,24 @@ const { label, title, badge, onMedia = false, as: Tag = "article" } = Astro.prop
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-    transition:
-      border-color var(--duration-base) var(--ease-out),
-      background-color var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out);
-  }
-  .card:hover {
-    border-color: var(--page-accent);
-    background: var(--surface-raised);
-    transform: translateY(-2px);
   }
   .card--media {
     background: var(--scrim-strong);
     border-color: transparent;
-  }
-  .card--media:hover {
-    background: var(--scrim-strong);
-    border-color: transparent;
-    transform: none;
-  }
-  .card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
   }
   .card__label {
     font-family: var(--font-mono);
     font-size: var(--text-sm);
     color: var(--page-accent);
   }
-  .card__badge {
-    padding: 0.125rem var(--space-2);
-    border-radius: var(--radius-pill);
-    border: 1px solid color-mix(in srgb, var(--severity-medium) 40%, transparent);
-    background: color-mix(in srgb, var(--severity-medium) 12%, var(--surface));
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--severity-medium);
-    white-space: nowrap;
-  }
   .card__title {
     font-size: var(--text-xl);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
     color: var(--text-muted);
     line-height: var(--leading-body);
   }

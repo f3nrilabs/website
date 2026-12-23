@@ -1,6 +1,6 @@
 ---
 title: "DRYTRIX TimeTracker < 5.25.0: five authorization bypasses across CRM, projects, tasks, issues and comments"
-summary: "Five authorization flaws in DRYTRIX TimeTracker allowed authenticated non-admin users to read and modify out-of-scope CRM deals, leads, projects, tasks, issues and comments."
+summary: "Five route families skipped ownership or project-membership checks for non-admin users, fixed together in PR #1068 (v5.25.0)."
 date: 2026-12-22
 kind: advisory
 tags:
@@ -28,106 +28,128 @@ advisory:
   cna: VulnCheck
 ---
 
-## Summary
+In **DRYTRIX TimeTracker** prior to `v5.25.0`, five sets of routes enforced login without
+checking record ownership or project membership. An authenticated non-admin user restricted to
+specific projects or CRM records could read and mutate out-of-scope data by supplying object IDs
+or querying legacy session endpoints. All five issues were patched in PR
+[#1068](https://github.com/DRYTRIX/TimeTracker/pull/1068) (`v5.25.0`).
 
-A review of access controls in **DRYTRIX TimeTracker** prior to `v5.25.0` uncovered five distinct
-authorization bypass vulnerabilities affecting CRM deals and leads, task creation, issue actions,
-legacy session API listing endpoints, and comment retrieval. Every issue allowed an authenticated
-non-admin user to read or modify resources outside their assigned project or ownership scope.
+## Affected routes
 
-All five vulnerabilities were assigned CVE identifiers by VulnCheck and fixed together in
-`v5.25.0` via pull request
-[#1068](https://github.com/DRYTRIX/TimeTracker/pull/1068).
+| CVE               | Route(s)                                                                  | Missing check                     | Impact                                                     |
+| ----------------- | ------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------- |
+| `CVE-2026-157318` | `deals.py`, `leads.py` (`view`, `edit`, `close_won`, `close_lost`, stage) | Owner check / `owner_id` clamping | View, modify, close, or reassign others' CRM deals & leads |
+| `CVE-2026-157321` | `POST /tasks/create`, `POST /api/tasks/create`                            | `user_can_access_project()`       | Create tasks inside unauthorized projects                  |
+| `CVE-2026-157322` | `issues.py` (`link-task`, `status`, `assign`, `priority`)                 | Issue access & `edit_all_issues`  | Modify, reassign, or create tasks from restricted issues   |
+| `CVE-2026-157319` | `GET /api/projects`, `/api/tasks`, `/api/projects/<id>/tasks`             | `user_can_access_project()`       | List names and tasks of out-of-scope projects              |
+| `CVE-2026-157320` | `GET /api/comments/<id>`, `/api/comments/recent`                          | Parent project access check       | Read comments on restricted projects, tasks, or quotes     |
 
-| CVE                                                                 | Affected            | CWE       | CVSS 3.1 / 4.0 | Vulnerable surface                           |
-| ------------------------------------------------------------------- | ------------------- | --------- | -------------- | -------------------------------------------- |
-| [CVE-2026-157318](https://www.cve.org/CVERecord?id=CVE-2026-157318) | `4.0.0 – < 5.25.0`  | `CWE-639` | `5.4` / `5.3`  | `app/routes/deals.py`, `app/routes/leads.py` |
-| [CVE-2026-157321](https://www.cve.org/CVERecord?id=CVE-2026-157321) | `4.20.0 – < 5.25.0` | `CWE-862` | `5.4` / `5.3`  | `app/routes/tasks.py`, `app/routes/api.py`   |
-| [CVE-2026-157322](https://www.cve.org/CVERecord?id=CVE-2026-157322) | `4.6.0 – < 5.25.0`  | `CWE-862` | `5.4` / `5.3`  | `app/routes/issues.py`                       |
-| [CVE-2026-157319](https://www.cve.org/CVERecord?id=CVE-2026-157319) | `4.20.0 – < 5.25.0` | `CWE-862` | `4.3` / `5.3`  | `app/routes/api.py` (legacy session API)     |
-| [CVE-2026-157320](https://www.cve.org/CVERecord?id=CVE-2026-157320) | `4.20.0 – < 5.25.0` | `CWE-862` | `4.3` / `5.3`  | `app/routes/comments.py`                     |
+## Vulnerable patterns
 
-## Technical breakdown
+The patches from commit
+[`71bd044`](https://github.com/DRYTRIX/TimeTracker/commit/71bd04497fbb52d9b26975213f4ed9b58974f55c)
+show the two missing guard patterns directly.
 
-### CRM deals and leads IDOR (`CVE-2026-157318`)
+### 1. Missing ownership scoping on CRM routes (`deals.py`, `leads.py`)
 
-In `app/routes/deals.py` (`v5.24.0`, lines `258–290`) and `app/routes/leads.py` (lines `125–150`),
-handlers accepted user-supplied `deal_id` and `lead_id` parameters without checking record
-ownership. Authenticated non-admin users could invoke `view_deal`, `edit_deal`, `close_won`,
-`close_lost`, `view_lead`, and `edit_lead` on records belonging to other users — exposing CRM data
-and allowing status changes or reassignment via `owner_id`.
+CRM listing and mutation handlers queried `Deal` and `Lead` directly by ID without checking
+`owner_id`, and `create_lead`/`edit_lead` trusted client-supplied `owner_id` values:
 
-- CVSS 3.1: `5.4` (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N`)
-- CVSS 4.0: `5.3` (`CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N`)
+```diff
+ def update_deal_stage(deal_id):
+     """Update deal stage (used by pipeline drag-and-drop)."""
+     deal = Deal.query.get_or_404(deal_id)
++    denied = _require_deal_access(deal)
++    if denied:
++        return jsonify({"ok": False, "error": "Access denied"}), 403
+```
 
-### Task creation in unauthorized projects (`CVE-2026-157321`)
+```diff
+-                owner_id=int(request.form.get("owner_id")) if request.form.get("owner_id") else current_user.id,
++                owner_id=_resolve_owner_id(request.form.get("owner_id")),
+```
 
-In `app/routes/tasks.py` (`v5.24.0`, lines `237–245`) and `app/routes/api.py` (lines
-`1855–1860`), the `POST /tasks/create` and `POST /api/tasks/create` endpoints omitted
-`user_can_access_project()` validation on the submitted `project_id`. Restricted users could
-enumerate active projects from the task form and inject new tasks into projects they had no right
-to access.
+### 2. Missing project scoping on legacy API and comment routes (`api.py`, `comments.py`)
 
-- CVSS 3.1: `5.4` (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N`)
-- CVSS 4.0: `5.3` (`CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N`)
+Legacy session endpoints and comment lookups returned records without verifying whether the
+caller belonged to the governing project:
 
-### Issue action routes (`CVE-2026-157322`)
+```diff
+ def get_project_tasks(project_id):
+     if not project:
+         return jsonify({"error": "Project not found or inactive"}), 404
++    if not user_can_access_project(current_user, project_id):
++        return jsonify({"error": "You do not have access to this project"}), 403
+```
 
-In `app/routes/issues.py` (`v5.24.0`, lines `389–507`), the issue action endpoints — `link-task`,
-`status`, `assign`, and `priority` — skipped access and `edit_all_issues` permission checks.
-Authenticated non-admin users could supply arbitrary issue IDs to modify, reassign, change
-priority on, or create linked tasks from issues outside their scope.
+```diff
+ def get_comment(comment_id):
+     comment = Comment.query.get_or_404(comment_id)
++    pid = _comment_project_id(comment)
++    if pid and not user_can_access_project(current_user, pid):
++        return jsonify({"error": "Access denied"}), 403
+     return jsonify({"success": True, "comment": comment.to_dict()})
 
-- CVSS 3.1: `5.4` (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:L/A:N`)
-- CVSS 4.0: `5.3` (`CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N`)
+ def get_recent_comments():
+-    comments = Comment.get_recent_comments(limit)
++    allowed_ids = get_allowed_project_ids(current_user)
++    comments = Comment.get_recent_comments(limit, allowed_project_ids=allowed_ids)
+```
 
-### Legacy project and task listing API (`CVE-2026-157319`)
+The same omission affected `tasks.py` (task creation accepted arbitrary `project_id` and populated
+the project dropdown with all active projects) and `issues.py` (`link-task`, `status`, `assign`,
+and `priority` actions bypassed the check already present on `view_issue`).
 
-In `app/routes/api.py` (`v5.24.0`, lines `625–640` and `1814–1830`), the legacy session API
-endpoints `GET /api/projects`, `GET /api/tasks`, and `GET /api/projects/<project_id>/tasks`
-skipped `user_can_access_project()` filtering. Users scoped to a subset of projects could list
-names and tasks belonging to out-of-scope projects.
+## Reproduction
 
-- CVSS 3.1: `4.3` (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N`)
-- CVSS 4.0: `5.3` (`CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N`)
+With a session cookie for a non-admin user restricted to project `1`, querying an out-of-scope
+project (`2`) returned `200 OK` with its tasks prior to `v5.25.0`:
 
-### Restricted comment disclosure (`CVE-2026-157320`)
+```http
+GET /api/projects/2/tasks HTTP/1.1
+Host: timetracker.example.test
+Cookie: session=<restricted-user-session>
+```
 
-In `app/routes/comments.py` (`v5.24.0`, lines `259–285`), `GET /api/comments/<comment_id>` and
-`GET /api/comments/recent` returned comments attached to projects, tasks, or quotes without
-verifying whether the requesting user had access to the underlying resource.
+Similarly, reading another project's comments via `/api/comments/recent` or creating a task with
+`project_id=2` succeeded without a project-membership error:
 
-- CVSS 3.1: `4.3` (`CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N`)
-- CVSS 4.0: `5.3` (`CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N`)
+```http
+POST /api/tasks/create HTTP/1.1
+Host: timetracker.example.test
+Cookie: session=<restricted-user-session>
+Content-Type: application/json
 
-## Takeaway
+{"project_id": 2, "name": "unauthorized-task-check"}
+```
 
-All five findings share the same structural failure mode: **authorization checks applied per route
-drift over time.** Web views and newer endpoints enforced project membership and ownership helpers,
-while legacy session endpoints, secondary action routes (`close_won`, `link-task`, `priority`), and
-cross-cutting endpoints (`/api/comments/recent`) were missed. Scoping queries centrally through a
-single policy layer — and testing non-admin denial on every mutating and listing route — prevents
-this class of regression from re-entering as features grow.
+On `v5.25.0`, both requests return `403`.
 
-## Remediation
+## Fix
 
-Upgrade to **`DRYTRIX/TimeTracker` `v5.25.0`** or later. All five authorization checks were added in
-PR [#1068](https://github.com/DRYTRIX/TimeTracker/pull/1068) (commit
-[`71bd044`](https://github.com/DRYTRIX/TimeTracker/commit/71bd04497fbb52d9b26975213f4ed9b58974f55c)).
+Upgrade to **`DRYTRIX/TimeTracker` `v5.25.0`**. PR
+[#1068](https://github.com/DRYTRIX/TimeTracker/pull/1068) adds route-level guards across all five
+surfaces:
+
+- `_require_deal_access()`, `_require_lead_access()`, and `_resolve_owner_id()` / `_resolve_lead_owner_id()`
+- `get_active_projects_for_user()` and `user_can_access_project()` on task creation and legacy `/api/*` routes
+- A shared issue access helper applied to issue action endpoints
+- `_comment_project_id()` and `allowed_project_ids` filtering on `/api/comments/<id>` and `/api/comments/recent`
+
+Because authorization remains enforced per route rather than at a single query/policy layer,
+future endpoints should reuse these helpers and include explicit non-admin denial tests.
+
+## Timeline
+
+- `2026-12-18` — PR [#1068](https://github.com/DRYTRIX/TimeTracker/pull/1068) opened (`05:37 UTC`), merged (`06:26 UTC`), and `v5.25.0` released (`07:39 UTC`).
+- `2026-12-22` — `CVE-2026-157318` through `CVE-2026-157322` published by VulnCheck CNA.
 
 ## References
 
-- CVE records:
-  - [CVE-2026-157318 on cve.org](https://www.cve.org/CVERecord?id=CVE-2026-157318)
-  - [CVE-2026-157319 on cve.org](https://www.cve.org/CVERecord?id=CVE-2026-157319)
-  - [CVE-2026-157320 on cve.org](https://www.cve.org/CVERecord?id=CVE-2026-157320)
-  - [CVE-2026-157321 on cve.org](https://www.cve.org/CVERecord?id=CVE-2026-157321)
-  - [CVE-2026-157322 on cve.org](https://www.cve.org/CVERecord?id=CVE-2026-157322)
 - VulnCheck advisories:
   - [CVE-2026-157318](https://www.vulncheck.com/advisories/drytrix-timetracker-4.0.0-before-5.25.0-authorization-bypass-via-crm-deal-and-lead-routes)
   - [CVE-2026-157319](https://www.vulncheck.com/advisories/drytrix-timetracker-4.20.0-before-5.25.0-missing-authorization-via-legacy-api-projects)
   - [CVE-2026-157320](https://www.vulncheck.com/advisories/drytrix-timetracker-4.20.0-before-5.25.0-missing-authorization-via-api-comments-endpoints)
   - [CVE-2026-157321](https://www.vulncheck.com/advisories/drytrix-timetracker-4.20.0-before-5.25.0-missing-authorization-via-project-id-in-task-creation)
   - [CVE-2026-157322](https://www.vulncheck.com/advisories/drytrix-timetracker-4.6.0-before-5.25.0-missing-authorization-via-issue-action-routes)
-- Fix PR & commit: [DRYTRIX/TimeTracker#1068](https://github.com/DRYTRIX/TimeTracker/pull/1068) · [`71bd04497fbb52d9b26975213f4ed9b58974f55c`](https://github.com/DRYTRIX/TimeTracker/commit/71bd04497fbb52d9b26975213f4ed9b58974f55c)
-- Patched release: [DRYTRIX/TimeTracker v5.25.0](https://github.com/DRYTRIX/TimeTracker/releases/tag/v5.25.0)
+- [PR #1068](https://github.com/DRYTRIX/TimeTracker/pull/1068) · [Commit `71bd044`](https://github.com/DRYTRIX/TimeTracker/commit/71bd04497fbb52d9b26975213f4ed9b58974f55c) · [Release `v5.25.0`](https://github.com/DRYTRIX/TimeTracker/releases/tag/v5.25.0)

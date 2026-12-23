@@ -16,11 +16,11 @@ interface Props {
 const { current } = Astro.props;
 
 const links: { id: Section; href: string; label: string }[] = [
-  { id: "products", href: "/products", label: "Products" },
   { id: "research", href: "/research", label: "Research" },
+  { id: "products", href: "/products", label: "Products" },
   { id: "about", href: "/about", label: "About" },
 ];
-const contact = "mailto:hello@f3nri.com";
+const contact = "/contact";
 ---
 
 <header class="site-header">

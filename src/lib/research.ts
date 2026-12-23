@@ -25,3 +25,10 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
 export function formatDate(date: Date): string {
   return dateFormatter.format(date);
 }
+
+/** Build-time reading time estimate at ~220 words/min (zero client JS). */
+export function estimateReadingMinutes(body: string | undefined): number {
+  if (!body) return 1;
+  const words = body.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}

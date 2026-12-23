@@ -18,12 +18,15 @@
   /* roles: use these in components, not the palette names */
   --bg: var(--color-void);
   --surface: var(--color-obsidian);
+  --surface-raised: #1e1629; /* elevated surface for card hover, table headers, metadata panels */
   --border: var(--color-seam);
   --text: var(--color-bone);
   --text-muted: var(--color-ash);
   --accent: var(--color-neon);
   --accent-strong: var(--color-amethyst);
   --danger: var(--color-signal);
+  --severity-medium: var(--cw-horus-accent);
+  --severity-high: var(--danger);
   --focus-ring: var(--color-neon);
   --text-on-media: #fff4fc; /* text placed on a gradient */
 

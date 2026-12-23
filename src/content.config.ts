@@ -52,6 +52,19 @@ const research = defineCollection({
     kind: z.enum(["threat-intel", "analysis", "advisory"]),
     tags: z.array(z.string().toLowerCase()).default([]),
     draft: z.boolean().default(false),
+    advisory: z
+      .object({
+        cves: z.array(z.string()).min(1),
+        product: z.string(),
+        vendor: z.string(),
+        affected: z.string(),
+        fixed: z.string(),
+        cwe: z.array(z.string()).min(1),
+        cvss: z.string(),
+        severity: z.enum(["low", "medium", "high", "critical"]),
+        cna: z.string().default("VulnCheck"),
+      })
+      .optional(),
   }),
 });
 

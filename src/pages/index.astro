@@ -3,11 +3,18 @@ import Base from "../layouts/Base.astro";
 import Button from "../components/Button.astro";
 import Card from "../components/Card.astro";
 import ColorBlock from "../components/ColorBlock.astro";
+import CveLedger from "../components/CveLedger.astro";
 import Hero from "../components/Hero.astro";
 import Pill from "../components/Pill.astro";
+import { publishedCves } from "../data/cves";
 import { formatDate, getPublishedResearch } from "../lib/research";
 
 const labPosts = (await getPublishedResearch()).slice(0, 3);
+const postBadge = (post: (typeof labPosts)[number]): string | undefined => {
+  const adv = post.data.advisory;
+  if (!adv) return undefined;
+  return adv.cves.length === 1 ? adv.cves[0] : `${adv.cves.length} CVEs`;
+};
 ---
 
 <Base>
@@ -110,6 +117,7 @@ const labPosts = (await getPublishedResearch()).slice(0, 3);
           <Card
             as="li"
             label={`${post.data.kind} · ${formatDate(post.data.date)}`}
+            badge={postBadge(post)}
             title={post.data.title}
           >
             {/* Card has no href prop; the stretched link makes the whole card open the post. */}
@@ -124,6 +132,19 @@ const labPosts = (await getPublishedResearch()).slice(0, 3);
         ))}
       </ol>
     )}
+
+    <div class="lab__cves">
+      <div class="lab__cves-head">
+        <div class="lab__cves-title">
+          <h3>Published CVEs</h3>
+          <span class="lab__cves-count">{publishedCves.length} published</span>
+        </div>
+        <a class="lab__cves-link" href="/research#cves">
+          View full ledger
+        </a>
+      </div>
+      <CveLedger cves={publishedCves} compact />
+    </div>
   </section>
 
   <ColorBlock colorway="dark" align="center">
@@ -224,6 +245,37 @@ const labPosts = (await getPublishedResearch()).slice(0, 3);
     margin: 0;
   }
   .lab__tags {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+  .lab__cves {
+    margin-top: var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .lab__cves-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .lab__cves-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .lab__cves-title h3 {
+    font-size: var(--text-2xl);
+  }
+  .lab__cves-count {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--accent);
+  }
+  .lab__cves-link {
     font-family: var(--font-mono);
     font-size: var(--text-sm);
   }

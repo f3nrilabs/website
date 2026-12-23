@@ -1,9 +1,10 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import AdvisoryMeta from "../../components/AdvisoryMeta.astro";
 import Prose from "../../components/Prose.astro";
 import { colorways } from "../../lib/colorways";
-import { formatDate, getPublishedResearch } from "../../lib/research";
+import { estimateReadingMinutes, formatDate, getPublishedResearch } from "../../lib/research";
 
 export async function getStaticPaths() {
   const posts = await getPublishedResearch();
@@ -18,34 +19,44 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, summary, date, updated, kind, tags } = post.data;
+const { title, summary, date, updated, kind, tags, advisory } = post.data;
 const { Content } = await render(post);
 const isoDate = (value: Date) => value.toISOString().slice(0, 10);
+const readMinutes = estimateReadingMinutes(post.body);
 ---
 
 <Base title={title} description={summary} image={colorways.brand.image.large} current="research">
   <article class="post">
     <header class="post__head">
+      <div class="post__eyebrow">
+        <span class="post__kind">{kind}</span>
+        <span class="post__meta">
+          <time datetime={isoDate(date)}>{formatDate(date)}</time>
+          {updated && (
+            <span>
+              {" · "}updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+            </span>
+          )}
+          {" · "}~{readMinutes} min read
+        </span>
+      </div>
       <h1 class="post__title">{title}</h1>
-      <p class="post__meta">
-        {kind} · <time datetime={isoDate(date)}>{formatDate(date)}</time>
-        {updated && (
-          <span>
-            {" · "}updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
-          </span>
-        )}
-      </p>
-      {tags.length > 0 && <p class="post__tags">{tags.join(" · ")}</p>}
       <p class="post__lead">{summary}</p>
+      {tags.length > 0 && <p class="post__tags">{tags.join(" · ")}</p>}
     </header>
 
-    <Prose>
-      <Content />
-    </Prose>
+    {advisory && <AdvisoryMeta advisory={advisory} />}
 
-    <p class="post__back">
-      <a href="/research">Back to research</a>
-    </p>
+    <div class="post__body">
+      <Prose>
+        <Content />
+      </Prose>
+    </div>
+
+    <footer class="post__foot">
+      <a href="/research">&larr; Back to research</a>
+      <a href="/research#cves">Published CVEs</a>
+    </footer>
   </article>
 </Base>
 
@@ -61,7 +72,24 @@ const isoDate = (value: Date) => value.toISOString().slice(0, 10);
   .post__head {
     display: flex;
     flex-direction: column;
+    gap: var(--space-4);
+  }
+  .post__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-3);
+  }
+  .post__kind {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
   }
   .post__title {
     font-size: var(--text-section);
@@ -79,8 +107,21 @@ const isoDate = (value: Date) => value.toISOString().slice(0, 10);
     color: var(--text-muted);
     font-size: var(--text-lg);
   }
-  .post__back {
-    margin: 0;
+  .post__body {
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--border);
+  }
+  .post__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    max-width: var(--measure);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
   }
 
   @media (max-width: 48rem) {

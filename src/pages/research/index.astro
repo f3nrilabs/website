@@ -1,45 +1,86 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Card from "../../components/Card.astro";
+import CveLedger from "../../components/CveLedger.astro";
+import { publishedCves } from "../../data/cves";
 import { formatDate, getPublishedResearch } from "../../lib/research";
 
 const posts = await getPublishedResearch();
+const postBadge = (post: (typeof posts)[number]): string | undefined => {
+  const adv = post.data.advisory;
+  if (!adv) return undefined;
+  return adv.cves.length === 1 ? adv.cves[0] : `${adv.cves.length} CVEs`;
+};
 ---
 
 <Base
   current="research"
   title="Research"
-  description="Threat intelligence write-ups, analyses and advisories from f3nri."
+  description="Threat intelligence write-ups, analyses, advisories and published CVEs from f3nri."
 >
   <div class="page">
     <header class="head">
       <h1 class="head__title">Research</h1>
-      <p class="head__lead">Threat intelligence write-ups, analyses and advisories.</p>
+      <p class="head__lead">Threat intelligence write-ups, analyses, advisories and CVEs.</p>
+      <div class="head__bar">
+        <span class="head__stats">
+          {posts.length} write-ups · {publishedCves.length} published CVEs
+        </span>
+        <nav class="head__jumps" aria-label="Research sections">
+          <a class="jump" href="#write-ups">
+            Write-ups &amp; advisories
+          </a>
+          <a class="jump" href="#cves">
+            Published CVEs
+          </a>
+        </nav>
+      </div>
     </header>
 
-    {posts.length === 0 ? (
-      <p class="empty">No write-ups published yet.</p>
-    ) : (
-      <ol class="posts">
-        {posts.map((post) => (
-          <Card
-            as="li"
-            label={`${post.data.kind} · ${formatDate(post.data.date)}`}
-            title={post.data.title}
-          >
-            {/* Card has no href prop; the stretched link makes the whole card open the post. */}
-            <a class="post__link" href={`/research/${post.id}`} aria-label={post.data.title}></a>
-            <p class="post__summary">{post.data.summary}</p>
-            {post.data.tags.length > 0 && <p class="post__tags">{post.data.tags.join(" · ")}</p>}
-          </Card>
-        ))}
-      </ol>
-    )}
+    <section class="section" aria-labelledby="write-ups">
+      <h2 id="write-ups" class="section__title">
+        Write-ups &amp; advisories
+      </h2>
+      {posts.length === 0 ? (
+        <p class="empty">No write-ups published yet.</p>
+      ) : (
+        <ol class="posts">
+          {posts.map((post) => (
+            <Card
+              as="li"
+              label={`${post.data.kind} · ${formatDate(post.data.date)}`}
+              badge={postBadge(post)}
+              title={post.data.title}
+            >
+              {/* Card has no href prop; the stretched link makes the whole card open the post. */}
+              <a class="post__link" href={`/research/${post.id}`} aria-label={post.data.title}></a>
+              <p class="post__summary">{post.data.summary}</p>
+              {post.data.tags.length > 0 && <p class="post__tags">{post.data.tags.join(" · ")}</p>}
+            </Card>
+          ))}
+        </ol>
+      )}
+    </section>
+
+    <section class="section" aria-labelledby="cves">
+      <div class="section__head">
+        <h2 id="cves" class="section__title">
+          Published CVEs
+        </h2>
+        <p class="section__lead">
+          Official identifiers assigned by VulnCheck CNA and resolved by upstream maintainers.
+        </p>
+      </div>
+      <CveLedger cves={publishedCves} />
+    </section>
   </div>
 </Base>
 
 <style>
   .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
     max-width: var(--content-max);
     margin: 0 auto;
     padding: var(--space-24) var(--gutter);
@@ -58,9 +99,62 @@ const posts = await getPublishedResearch();
     color: var(--text-muted);
     font-size: var(--text-lg);
   }
+  .head__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+  .head__stats {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--accent);
+  }
+  .head__jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .jump {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+  .jump:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  .section__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .section__title {
+    font-size: var(--text-3xl);
+  }
+  .section__lead {
+    margin: 0;
+    max-width: var(--measure);
+    color: var(--text-muted);
+    font-size: var(--text-base);
+  }
   .posts {
     list-style: none;
-    margin: var(--space-12) 0 0;
+    margin: 0;
     padding: 0;
     display: grid;
     gap: var(--space-4);
@@ -83,13 +177,14 @@ const posts = await getPublishedResearch();
     font-size: var(--text-sm);
   }
   .empty {
-    margin: var(--space-12) 0 0;
+    margin: 0;
     color: var(--text-muted);
     font-size: var(--text-lg);
   }
 
   @media (max-width: 48rem) {
     .page {
+      gap: var(--space-12);
       padding-block: var(--space-16);
     }
   }

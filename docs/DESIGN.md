@@ -112,6 +112,7 @@ Only Claude Code changes `tokens.css`, and every change is recorded in this file
 
 ### Change log
 
+- **2026-12-24:** added `--surface-raised` (`#1e1629`), `--severity-medium` (`--cw-horus-accent`), and `--severity-high` (`--danger`) for elevated hover/header surfaces and CVSS badges, plus the `CveLedger` and `AdvisoryMeta` components (T-015).
 - **2026-11-22:** the spectrum light now moves on a slightly under-damped spring and, at rest, breathes (`--spectrum-breath`), shimmers (`--spectrum-shimmer`) and lands with a small bloom (`--spectrum-bloom`), so it stops feeling lifeless (T-010).
 - **2026-11-22:** spectrum light is now an 11rem band as tall as the bar, dimmer (0.55) and symmetric, so the pill's rounded ends shape it; it no longer flips with the direction of travel (T-009).
 - **2026-11-22:** added `--measure` (68ch line length for long-form text) and the `--astro-code-*` tokens; Markdown code blocks use Shiki's `css-variables` theme so their colors come from the palette (T-004).

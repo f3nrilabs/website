@@ -93,6 +93,7 @@ const readMinutes = estimateReadingMinutes(post.body);
   }
   .post__title {
     font-size: var(--text-section);
+    overflow-wrap: break-word;
   }
   .post__meta,
   .post__tags {
@@ -106,6 +107,7 @@ const readMinutes = estimateReadingMinutes(post.body);
     max-width: var(--measure);
     color: var(--text-muted);
     font-size: var(--text-lg);
+    overflow-wrap: anywhere;
   }
   .post__body {
     padding-top: var(--space-8);

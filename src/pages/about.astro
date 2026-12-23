@@ -1,68 +1,64 @@
 ---
 import Base from "../layouts/Base.astro";
 import Button from "../components/Button.astro";
-import Card from "../components/Card.astro";
 ---
 
-<Base
-  current="about"
-  title="About"
-  description="f3nri is an independent security research team. We study threats, build the tools to catch them, and publish what we find."
->
+<Base title="About" current="about">
   <article class="page">
     <header class="page__head">
       <h1 class="page__title">About</h1>
       <p class="page__lead">
-        f3nri is an independent security research team. We study threats, build the tools to catch
-        them, and publish what we find.
+        f3nri is an independent security research team studying real software vulnerabilities, AI
+        agent safety, and defensive monitoring.
       </p>
     </header>
-
-    <section aria-labelledby="what-title">
-      <h2 id="what-title">What we do.</h2>
-      <div class="grid">
-        <Card label="01 / research" title="Research">
-          Threat analysis and write-ups on phishing, impersonation and the infrastructure behind
-          them, with the evidence attached.
-        </Card>
-        <Card label="02 / tools" title="Tools">
-          Software that turns what we learn into detection: monitoring, scanning and automation for
-          security teams.
-        </Card>
-        <Card label="03 / intel" title="Intel">
-          Indicators, patterns and context that defenders can act on, written plainly and published
-          openly.
-        </Card>
-      </div>
-    </section>
 
     <section aria-labelledby="how-title">
       <h2 id="how-title">How we work.</h2>
       <div class="prose">
         <p>
-          Research comes first. We study threats and publish what we find, with the evidence
-          attached.
+          We publish only what we can reproduce and back with evidence — minimal code paths, real
+          patch diffs, and open evaluation harnesses.
         </p>
         <p>
-          What we learn then goes into the tools we build. A pattern documented once becomes
-          something our tooling can look for the next time it appears.
+          What we learn informs the tools we build, from brand-impersonation monitoring to mock-tool
+          benchmarks for tool-using security agents.
         </p>
       </div>
     </section>
 
-    <section aria-labelledby="team-title">
-      <h2 id="team-title">The team.</h2>
-      <div class="prose">
-        <p>
-          Research, tools and intel are published under the single name f3nri. Members are not named
-          individually.
-        </p>
-      </div>
+    <section aria-labelledby="profile-title">
+      <h2 id="profile-title">Lab profile.</h2>
+      <dl class="dossier">
+        <div class="dossier__row">
+          <dt>Focus</dt>
+          <dd>Web authorization flaws, AI agent prompt-injection safety, brand monitoring.</dd>
+        </div>
+        <div class="dossier__row">
+          <dt>Disclosure</dt>
+          <dd>
+            Coordinated upstream reporting and CVE publication (<a href="/research#cves">6 CVEs</a>,{" "}
+            <a href="/.well-known/security.txt">security.txt</a>).
+          </dd>
+        </div>
+        <div class="dossier__row">
+          <dt>Identity</dt>
+          <dd>Published collectively under the single name f3nri.</dd>
+        </div>
+        <div class="dossier__row">
+          <dt>Open source</dt>
+          <dd>
+            <a href="https://github.com/f3nrilabs" target="_blank" rel="noopener noreferrer">
+              github.com/f3nrilabs <span aria-hidden="true">&#8599;</span>
+            </a>
+          </dd>
+        </div>
+      </dl>
     </section>
 
     <section class="closing" aria-labelledby="talk-title">
       <h2 id="talk-title">Talk to us.</h2>
-      <Button href="mailto:hello@f3nri.com">Email us</Button>
+      <Button href="/contact">Contact f3nri</Button>
     </section>
   </article>
 </Base>
@@ -71,10 +67,10 @@ import Card from "../components/Card.astro";
   .page {
     display: flex;
     flex-direction: column;
-    gap: var(--space-24);
+    gap: var(--space-16);
     max-width: var(--content-max);
     margin: 0 auto;
-    padding: var(--space-24) var(--gutter) 0;
+    padding: var(--space-16) var(--gutter) var(--space-24);
   }
   .page__title {
     font-size: var(--text-section);
@@ -83,18 +79,13 @@ import Card from "../components/Card.astro";
   section {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    gap: var(--space-6);
   }
   .page__lead {
     margin: 0;
     max-width: 60ch;
     color: var(--text-muted);
     font-size: var(--text-lg);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
-    gap: var(--space-6);
   }
   .prose {
     display: flex;
@@ -106,14 +97,44 @@ import Card from "../components/Card.astro";
     max-width: 60ch;
     font-size: var(--text-lg);
   }
+  .dossier {
+    margin: 0;
+    max-width: 48rem;
+    border-top: 1px solid var(--border);
+  }
+  .dossier__row {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+  }
+  .dossier__row dt {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .dossier__row dd {
+    margin: 0;
+    font-size: var(--text-base);
+    color: var(--text);
+  }
   .closing {
     align-items: flex-start;
   }
 
   @media (max-width: 48rem) {
     .page {
-      gap: var(--space-16);
-      padding-top: var(--space-16);
+      gap: var(--space-12);
+      padding-block: var(--space-12) var(--space-16);
+    }
+    .dossier__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
     }
   }
 </style>

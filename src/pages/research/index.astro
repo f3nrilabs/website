@@ -1,76 +1,46 @@
 ---
 import Base from "../../layouts/Base.astro";
-import Card from "../../components/Card.astro";
 import CveLedger from "../../components/CveLedger.astro";
+import ResearchList from "../../components/ResearchList.astro";
 import { publishedCves } from "../../data/cves";
-import { formatDate, getPublishedResearch } from "../../lib/research";
+import { getPublishedResearch } from "../../lib/research";
 
 const posts = await getPublishedResearch();
-const postBadge = (post: (typeof posts)[number]): string | undefined => {
-  const adv = post.data.advisory;
-  if (!adv) return undefined;
-  return adv.cves.length === 1 ? adv.cves[0] : `${adv.cves.length} CVEs`;
-};
 ---
 
 <Base
   current="research"
   title="Research"
-  description="Threat intelligence write-ups, analyses, advisories and published CVEs from f3nri."
+  description="Vulnerability research, agent security evaluations, advisories and published CVEs from f3nri."
 >
   <div class="page">
     <header class="head">
       <h1 class="head__title">Research</h1>
-      <p class="head__lead">Threat intelligence write-ups, analyses, advisories and CVEs.</p>
-      <div class="head__bar">
-        <span class="head__stats">
-          {posts.length} write-ups · {publishedCves.length} published CVEs
-        </span>
-        <nav class="head__jumps" aria-label="Research sections">
-          <a class="jump" href="#write-ups">
-            Write-ups &amp; advisories
-          </a>
-          <a class="jump" href="#cves">
-            Published CVEs
-          </a>
-        </nav>
-      </div>
+      <p class="head__lead">
+        Vulnerability research, agent security evaluations and published advisories.
+      </p>
+      <p class="head__links">
+        <a href="#write-ups">Write-ups ({posts.length})</a>
+        <span aria-hidden="true">·</span>
+        <a href="#cves">CVE ledger ({publishedCves.length})</a>
+      </p>
     </header>
 
     <section class="section" aria-labelledby="write-ups">
-      <h2 id="write-ups" class="section__title">
+      <h2 id="write-ups" class="section__label">
         Write-ups &amp; advisories
       </h2>
       {posts.length === 0 ? (
         <p class="empty">No write-ups published yet.</p>
       ) : (
-        <ol class="posts">
-          {posts.map((post) => (
-            <Card
-              as="li"
-              label={`${post.data.kind} · ${formatDate(post.data.date)}`}
-              badge={postBadge(post)}
-              title={post.data.title}
-            >
-              {/* Card has no href prop; the stretched link makes the whole card open the post. */}
-              <a class="post__link" href={`/research/${post.id}`} aria-label={post.data.title}></a>
-              <p class="post__summary">{post.data.summary}</p>
-              {post.data.tags.length > 0 && <p class="post__tags">{post.data.tags.join(" · ")}</p>}
-            </Card>
-          ))}
-        </ol>
+        <ResearchList posts={posts} />
       )}
     </section>
 
     <section class="section" aria-labelledby="cves">
-      <div class="section__head">
-        <h2 id="cves" class="section__title">
-          Published CVEs
-        </h2>
-        <p class="section__lead">
-          Official identifiers assigned by VulnCheck CNA and resolved by upstream maintainers.
-        </p>
-      </div>
+      <h2 id="cves" class="section__label">
+        Published CVEs
+      </h2>
       <CveLedger cves={publishedCves} />
     </section>
   </div>
@@ -83,15 +53,17 @@ const postBadge = (post: (typeof posts)[number]): string | undefined => {
     gap: var(--space-16);
     max-width: var(--content-max);
     margin: 0 auto;
-    padding: var(--space-24) var(--gutter);
+    padding: var(--space-16) var(--gutter) var(--space-24);
   }
   .head {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border);
   }
   .head__title {
-    font-size: var(--text-section);
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
   }
   .head__lead {
     margin: 0;
@@ -99,82 +71,40 @@ const postBadge = (post: (typeof posts)[number]): string | undefined => {
     color: var(--text-muted);
     font-size: var(--text-lg);
   }
-  .head__bar {
+  .head__links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--border);
-  }
-  .head__stats {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    color: var(--accent);
-  }
-  .head__jumps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-  .jump {
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-pill);
-    background: var(--surface);
-    border: 1px solid var(--border);
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+  .head__links a {
     color: var(--text);
     text-decoration: none;
-    transition: border-color var(--duration-fast) var(--ease-out);
   }
-  .jump:hover {
-    border-color: var(--accent);
+  .head__links a:hover {
     color: var(--accent);
+    text-decoration: underline;
   }
   .section {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-  }
-  .section__head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-  .section__title {
-    font-size: var(--text-3xl);
-  }
-  .section__lead {
-    margin: 0;
-    max-width: var(--measure);
-    color: var(--text-muted);
-    font-size: var(--text-base);
-  }
-  .posts {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
     gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
-  .posts :global(.card) {
-    position: relative;
-  }
-  .post__link {
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius-lg);
-  }
-  .post__summary,
-  .post__tags {
+  .section__label {
     margin: 0;
-  }
-  .post__tags {
     font-family: var(--font-mono);
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    scroll-margin-top: calc(var(--header-height) + var(--space-6));
   }
   .empty {
     margin: 0;
@@ -185,7 +115,7 @@ const postBadge = (post: (typeof posts)[number]): string | undefined => {
   @media (max-width: 48rem) {
     .page {
       gap: var(--space-12);
-      padding-block: var(--space-16);
+      padding-block: var(--space-12) var(--space-16);
     }
   }
 </style>

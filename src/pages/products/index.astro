@@ -14,6 +14,9 @@ const products = (await getCollection("products")).sort((a, b) =>
   <div class="page">
     <header class="intro">
       <h1 class="intro__title">Products.</h1>
+      <p class="intro__lead">
+        Defensive tooling and open-source research harnesses built by f3nri.
+      </p>
     </header>
 
     <div class="products">
@@ -30,20 +33,58 @@ const products = (await getCollection("products")).sort((a, b) =>
         </ColorBlock>
       ))}
     </div>
+
+    <section class="oss" aria-labelledby="oss-title">
+      <h2 id="oss-title" class="oss__label">
+        Open-source tooling
+      </h2>
+      <div class="oss__list">
+        <article class="oss__row">
+          <div class="oss__main">
+            <h3 class="oss__name">
+              <a
+                href="https://github.com/f3nrilabs/agent-safety-lab"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                agent-safety-lab <span aria-hidden="true">&#8599;</span>
+              </a>
+            </h3>
+            <p class="oss__desc">
+              Mock-tool evaluation harness measuring prompt-injection resistance and evidence
+              fabrication in tool-using security agents. Apache-2.0, zero live targets.
+            </p>
+          </div>
+          <div class="oss__links">
+            <a href="/research/injection-defense-pilot">Pilot write-up</a>
+          </div>
+        </article>
+      </div>
+    </section>
   </div>
 </Base>
 
 <style>
   .page {
-    padding-top: var(--space-24);
+    padding-top: var(--space-16);
+    padding-bottom: var(--space-24);
   }
   .intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
     max-width: var(--content-max);
     margin: 0 auto;
-    padding: 0 var(--gutter) var(--space-16);
+    padding: 0 var(--gutter) var(--space-12);
   }
   .intro__title {
     font-size: var(--text-section);
+  }
+  .intro__lead {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--text-muted);
+    font-size: var(--text-lg);
   }
   .products {
     display: flex;
@@ -61,5 +102,66 @@ const products = (await getCollection("products")).sort((a, b) =>
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
+  }
+  .oss {
+    max-width: var(--content-max);
+    margin: var(--space-24) auto 0;
+    padding: 0 var(--gutter);
+  }
+  .oss__label {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .oss__list {
+    border-top: 1px solid var(--border);
+  }
+  .oss__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-8);
+    padding: var(--space-6) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .oss__main {
+    min-width: 0;
+    max-width: 44rem;
+  }
+  .oss__name {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-lg);
+    font-weight: 800;
+  }
+  .oss__name a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .oss__name a:hover {
+    color: var(--accent);
+  }
+  .oss__desc {
+    margin: var(--space-2) 0 0;
+    color: var(--text-muted);
+    font-size: var(--text-base);
+  }
+  .oss__links {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+  .oss__links a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .oss__links a:hover {
+    text-decoration: underline;
   }
 </style>

@@ -1,14 +1,13 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import type { Colorway } from "./lib/colorways";
 
 const products = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/products" }),
   schema: z.object({
     name: z.string(),
     slug: z.string(),
-    colorway: z.enum(["brand", "horus", "dark"] satisfies Colorway[]),
+    colorway: z.enum(["brand", "horus", "dark"]),
     status: z.enum(["in-development", "beta", "live"]),
     statusLabel: z.string(),
     tagline: z.string(),

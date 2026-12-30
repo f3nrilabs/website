@@ -1,95 +1,270 @@
 ---
 import Base from "../layouts/Base.astro";
-import Button from "../components/Button.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+
+const pgpFingerprint = "4941 B770 C40C E520 F81C 8184 2780 DDAB D676 7400";
 ---
 
-<Base title="Contact">
-  <article class="page">
-    <header class="page__head">
-      <h1 class="page__title">Contact</h1>
-      <p class="page__lead">There is no form. Email is the way to reach f3nri.</p>
-      <div class="contact">
-        <p class="contact__address">
-          <a href="mailto:hello@f3nri.com">hello@f3nri.com</a>
-        </p>
-        <Button href="mailto:hello@f3nri.com">Email us</Button>
-      </div>
-    </header>
-
-    <section aria-labelledby="disclosure-title">
-      <h2 id="disclosure-title">Responsible disclosure.</h2>
-      <div class="prose">
-        <p>
-          If you find a vulnerability in an f3nri site or product, report it to{" "}
-          <a href="mailto:hello@f3nri.com">hello@f3nri.com</a>. The same address is listed in our{" "}
-          <a href="/.well-known/security.txt">security.txt</a>.
-        </p>
-        <p>
-          Sensitive reports can be sent encrypted. Key fingerprint for hello@f3nri.com:
-          <span class="fingerprint">4941 B770 C40C E520 F81C 8184 2780 DDAB D676 7400</span> (
-          <a href="/.well-known/pgp.txt">PGP key</a>)
+<Base
+  title="Contact — F3NRI"
+  description="No forms, no trackers. Reach F3NRI directly at hello@f3nri.com with PGP support."
+>
+  <SiteHeader />
+  <main>
+    <section class="c-hero" aria-labelledby="contact-page-title">
+      <div class="c-hero__inner">
+        <span class="kicker c-hero__kicker">Direct communication</span>
+        <h1 id="contact-page-title" class="c-hero__title">
+          Contact.
+        </h1>
+        <p class="c-hero__lead">
+          There is no form and no tracking. Email is the direct way to reach F3NRI.
         </p>
       </div>
     </section>
-  </article>
+
+    <section class="c-body" aria-labelledby="disclosure-title">
+      <div class="c-body__inner">
+        <div class="c-direct reveal">
+          <span class="c-label mono">EMAIL</span>
+          <a href="mailto:hello@f3nri.com" class="c-email mono">
+            hello@f3nri.com
+          </a>
+          <p class="c-note">
+            Research collaboration, responsible disclosure, or updates on Horus. We read every
+            message directly.
+          </p>
+          <div class="c-actions">
+            <a href="mailto:hello@f3nri.com" class="btn btn--dark">
+              <span>Send an email</span>
+              <span class="btn__arrow" aria-hidden="true">
+                &rarr;
+              </span>
+            </a>
+            <a
+              href="mailto:hello@f3nri.com?subject=Horus%20early%20access"
+              class="btn btn--ghost-dark"
+            >
+              <span>Horus early access</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="c-disclosure reveal">
+          <h2 id="disclosure-title">Responsible disclosure.</h2>
+          <p>
+            If you find a vulnerability in an F3NRI site or product, report it to{" "}
+            <a href="mailto:hello@f3nri.com">hello@f3nri.com</a>. The same address is listed in our{" "}
+            <a href="/.well-known/security.txt">security.txt</a> (RFC 9116).
+          </p>
+
+          <div class="c-pgp">
+            <span class="c-pgp__label mono">PGP FINGERPRINT (hello@f3nri.com)</span>
+            <div class="c-pgp__row">
+              <code class="mono" id="contact-pgp-fp">
+                {pgpFingerprint}
+              </code>
+              <button type="button" class="c-pgp__copy mono" id="contact-copy-pgp">
+                COPY
+              </button>
+            </div>
+            <div class="c-pgp__links mono">
+              <a href="/.well-known/pgp.txt">Download PGP key &nearr;</a>
+              <a href="/.well-known/security.txt">View security.txt &nearr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <SiteFooter />
 </Base>
 
 <style>
-  .page {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-24);
-    max-width: var(--content-max);
+  .c-hero {
+    background: var(--f3nri-dark);
+    color: var(--ink-light);
+    border-bottom: 1px solid var(--line-dark);
+    padding-block: clamp(4rem, 9vw, 7rem) clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .c-hero__inner {
+    max-width: var(--container-max);
     margin: 0 auto;
-    padding: var(--space-24) var(--gutter) 0;
+    padding-inline: var(--gutter);
   }
-  .page__title {
-    font-size: var(--text-section);
+
+  .c-hero__kicker {
+    color: var(--ink-light-muted);
+    margin-bottom: 1.5rem;
   }
-  .page__head,
-  section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
+
+  .c-hero__title {
+    font-size: var(--text-display);
   }
-  .page__lead {
-    margin: 0;
-    max-width: 60ch;
-    color: var(--text-muted);
+
+  .c-hero__lead {
+    margin: 1.5rem 0 0;
+    max-width: 34rem;
     font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--ink-light-muted);
   }
-  .contact {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-6);
+
+  .c-body {
+    background: var(--f3nri-light);
+    color: var(--ink-dark);
+    padding-block: clamp(4.5rem, 9vw, 7.5rem);
   }
-  .contact__address {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-2xl);
-    line-height: var(--leading-tight);
+
+  .c-body__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: start;
   }
-  .prose {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+
+  .c-label {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--f3nri-accent-ink);
+    margin-bottom: 0.85rem;
   }
-  .prose p {
-    margin: 0;
-    max-width: 60ch;
-    font-size: var(--text-lg);
-  }
-  .fingerprint {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
+
+  .c-email {
+    display: inline-block;
+    font-size: clamp(1.45rem, 3vw, 2.3rem);
+    font-weight: 600;
+    color: var(--ink-dark);
+    border-bottom: 3px solid var(--f3nri-accent);
+    padding-bottom: 4px;
     overflow-wrap: anywhere;
   }
 
-  @media (max-width: 48rem) {
-    .page {
-      gap: var(--space-16);
-      padding-top: var(--space-16);
+  .c-note {
+    margin: 1.5rem 0 2rem;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--ink-dark-muted);
+    max-width: 28rem;
+  }
+
+  .c-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .c-disclosure h2 {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    margin-bottom: 1.15rem;
+  }
+
+  .c-disclosure p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--ink-dark-muted);
+  }
+
+  .c-disclosure p a {
+    color: #c62828;
+    border-bottom: 1px solid rgba(229, 57, 53, 0.4);
+  }
+
+  .c-pgp {
+    margin-top: 2rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line-light);
+    background: var(--f3nri-white);
+  }
+
+  .c-pgp__label {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-dark-muted);
+    margin-bottom: 0.6rem;
+  }
+
+  .c-pgp__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .c-pgp__row code {
+    font-size: 0.8rem;
+    color: var(--ink-dark);
+    overflow-wrap: anywhere;
+  }
+
+  .c-pgp__copy {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--line-light);
+    background: transparent;
+    color: var(--ink-dark);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .c-pgp__copy:hover {
+    background: var(--f3nri-accent);
+    border-color: var(--f3nri-accent);
+    color: #fff;
+  }
+
+  .c-pgp__links {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line-light);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+  }
+
+  .c-pgp__links a {
+    color: var(--ink-dark);
+  }
+
+  .c-pgp__links a:hover {
+    color: var(--f3nri-accent);
+  }
+
+  @media (max-width: 56rem) {
+    .c-body__inner {
+      grid-template-columns: 1fr;
     }
   }
 </style>
+
+<script>
+  const btn = document.getElementById("contact-copy-pgp");
+  const fp = document.getElementById("contact-pgp-fp");
+  btn?.addEventListener("click", async () => {
+    const val = fp?.textContent?.trim();
+    if (!val) return;
+    try {
+      await navigator.clipboard.writeText(val);
+      const prev = btn.textContent;
+      btn.textContent = "COPIED";
+      setTimeout(() => (btn.textContent = prev || "COPY"), 1800);
+    } catch {
+      btn.textContent = "SELECT";
+    }
+  });
+</script>

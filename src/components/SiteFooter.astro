@@ -1,121 +1,313 @@
 ---
-/**
- * Site footer (docs/DESIGN.md, "SiteFooter"): link columns, giant ghost wordmark, © line.
- */
-import Wordmark from "./Wordmark.astro";
-
-const columns: { title: string; links: { label: string; href: string }[] }[] = [
-  {
-    title: "products",
-    links: [
-      { label: "Horus", href: "/products/horus" },
-      { label: "agent-safety-lab", href: "https://github.com/f3nrilabs/agent-safety-lab" },
-    ],
-  },
-  {
-    title: "company",
-    links: [
-      { label: "Research", href: "/research" },
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-    ],
-  },
-  {
-    title: "follow",
-    links: [
-      { label: "GitHub", href: "https://github.com/f3nrilabs" },
-      { label: "X", href: "https://x.com/f3nrilabs" },
-      { label: "Instagram", href: "https://instagram.com/f3nrilabs" },
-    ],
-  },
-  {
-    title: "security",
-    links: [
-      { label: "security.txt", href: "/.well-known/security.txt" },
-      { label: "hello@f3nri.com", href: "mailto:hello@f3nri.com" },
-    ],
-  },
-];
-const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-  <div class="inner">
-    <nav class="columns" aria-label="Footer">
-      {columns.map((c) => (
-        <div class="column">
-          <p class="column__title">{c.title}</p>
-          <ul>
-            {c.links.map((l) => (
-              <li>
-                <a href={l.href}>{l.label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
-    <div class="giant" aria-hidden="true">
-      <Wordmark size="giant" tone="ghost" />
+<footer class="footer">
+  <div class="footer__top">
+    <div class="footer__col">
+      <p class="footer__heading mono">STATUS</p>
+      <ul class="footer__status mono">
+        <li>
+          <span class="dot-accent" aria-hidden="true"></span> ACTIVE RESEARCH
+        </li>
+        <li>
+          <span class="dot-accent" aria-hidden="true"></span> 13 PUBLISHED CVEs
+        </li>
+        <li>
+          <span class="dot-steel" aria-hidden="true"></span> HORUS: IN DEVELOPMENT
+        </li>
+      </ul>
     </div>
-    <div class="legal">
-      <span>© {year} f3nri</span>
-      <span class="tagline">research · tools · intel</span>
+
+    <div class="footer__col">
+      <p class="footer__heading mono">NAVIGATION</p>
+      <nav class="footer__links mono" aria-label="Footer navigation">
+        <a href="/">HOME</a>
+        <a href="/products/horus">HORUS</a>
+        <a href="/products">PRODUCTS</a>
+        <a href="/research">RESEARCH</a>
+        <a href="/research#cves">CVEs</a>
+        <a href="/about">ABOUT</a>
+        <a href="/contact">CONTACT</a>
+      </nav>
     </div>
+
+    <div class="footer__col footer__col--right">
+      <p class="footer__heading mono">CHANNELS</p>
+      <div class="footer__links mono">
+        <a href="mailto:hello@f3nri.com">hello@f3nri.com</a>
+        <a href="https://github.com/f3nri" target="_blank" rel="noopener noreferrer">
+          github.com/f3nri
+        </a>
+        <a href="https://x.com/f3nrilabs" target="_blank" rel="noopener noreferrer">
+          x.com/f3nrilabs
+        </a>
+        <a href="/.well-known/security.txt">security.txt</a>
+        <a href="/.well-known/pgp.txt">pgp.txt</a>
+      </div>
+
+      <button type="button" class="grid-toggle mono" id="grid-toggle" aria-pressed="false">
+        <span class="grid-toggle__box" aria-hidden="true"></span>
+        <span>GRID</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="footer__canvas-wrap">
+    <canvas id="footer-wave-canvas" class="footer__canvas" aria-hidden="true"></canvas>
+    <p class="footer__copy mono">
+      &copy; 2026 F3NRI &middot; Independent Security Research
+      <br />
+      <span>Break the chain before it breaks you.</span>
+    </p>
+  </div>
+
+  <div class="footer__wordmark" aria-hidden="true">
+    <img src="/brand/f3nri-wordmark-dark.png" alt="" width="1600" height="400" loading="lazy" />
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    margin-top: var(--space-24);
-    padding: var(--space-16) var(--gutter) var(--space-8);
-    border-top: 1px solid var(--border);
+  .footer {
+    background: var(--f3nri-black);
+    color: var(--ink-light);
+    padding-top: clamp(3.5rem, 7vw, 5.5rem);
+    overflow: hidden;
   }
-  .inner {
-    max-width: var(--content-max);
+
+  .footer__top {
+    max-width: var(--container-max);
     margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-16);
-  }
-  .columns {
+    padding-inline: var(--gutter);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    gap: var(--space-8);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--line-dark);
   }
-  .column__title {
-    margin: 0 0 var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
+
+  .footer__heading {
+    margin: 0 0 1rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--f3nri-steel);
   }
-  ul {
+
+  .footer__status {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: 0.55rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--f3nri-ice-steel);
   }
-  a {
-    color: var(--text);
-    text-decoration: none;
+
+  .dot-accent,
+  .dot-steel {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 0.5rem;
+    vertical-align: middle;
   }
-  a:hover {
-    color: var(--page-accent);
+
+  .dot-accent {
+    background: var(--f3nri-accent);
   }
-  .giant {
+
+  .dot-steel {
+    background: var(--f3nri-steel);
+  }
+
+  .footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+
+  .footer__links a {
+    width: fit-content;
+    color: var(--ink-light-muted);
+    transition: color var(--dur-fast) ease;
+  }
+
+  .footer__links a:hover {
+    color: var(--f3nri-accent);
+  }
+
+  .footer__col--right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .footer__col--right .footer__links {
+    align-items: flex-end;
+  }
+
+  .grid-toggle {
+    margin-top: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    background: transparent;
+    border: 1px solid var(--line-dark);
+    color: var(--f3nri-steel);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .grid-toggle:hover,
+  .grid-toggle[aria-pressed="true"] {
+    border-color: var(--f3nri-accent);
+    color: var(--ink-light);
+  }
+
+  .grid-toggle__box {
+    width: 8px;
+    height: 8px;
+    border: 1px solid currentColor;
+    background: transparent;
+  }
+
+  .grid-toggle[aria-pressed="true"] .grid-toggle__box {
+    background: var(--f3nri-accent);
+    border-color: var(--f3nri-accent);
+  }
+
+  .footer__canvas-wrap {
+    position: relative;
+    height: clamp(11rem, 22vw, 17rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
   }
-  .legal {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--text-muted);
+
+  .footer__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
   }
-  .tagline {
-    font-family: var(--font-mono);
+
+  .footer__copy {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    text-align: center;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--f3nri-ice-steel);
+    line-height: 1.7;
+    padding: 0.5rem 1rem;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .footer__copy span {
+    color: var(--f3nri-steel);
+  }
+
+  .footer__wordmark {
+    width: 100%;
+    padding: 0.5rem var(--gutter) 0;
+    opacity: 0.22;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .footer__wordmark img {
+    width: 100%;
+    max-width: 96rem;
+    height: auto;
+    max-height: 14rem;
+    object-fit: contain;
+    margin-bottom: -2rem;
+  }
+
+  @media (max-width: 48rem) {
+    .footer__top {
+      grid-template-columns: 1fr;
+    }
+    .footer__col--right,
+    .footer__col--right .footer__links {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .footer__wordmark img {
+      margin-bottom: -0.75rem;
+    }
   }
 </style>
+
+<script>
+  // Toggle 12-column architectural grid overlay
+  const gridBtn = document.getElementById("grid-toggle");
+  gridBtn?.addEventListener("click", () => {
+    const active = document.body.classList.toggle("show-grid");
+    gridBtn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+
+  // Subtle ambient halftone wave canvas inside footer
+  const canvas = document.getElementById("footer-wave-canvas") as HTMLCanvasElement | null;
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let w = 0;
+    let h = 0;
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      const rect = canvas.getBoundingClientRect();
+      w = Math.max(300, Math.floor(rect.width));
+      h = Math.max(120, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(0);
+    }
+
+    function draw(time: number) {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+      const step = 18;
+      const t = time * 0.0012;
+      for (let y = step / 2; y < h; y += step) {
+        for (let x = step / 2; x < w; x += step) {
+          const nx = x / w;
+          const ny = y / h;
+          const wave = Math.sin(nx * 7 + t) * Math.cos(ny * 4 - t * 0.7);
+          const ridge = Math.abs(ny - (0.5 + 0.22 * Math.sin(nx * 4.5 + t * 0.6)));
+          if (ridge < 0.26) {
+            const intensity = 1 - ridge / 0.26;
+            const s = 1.2 + intensity * 2.2;
+            const isCrimson = wave > 0.68 && nx > 0.35 && nx < 0.65;
+            ctx.fillStyle = isCrimson
+              ? `rgba(229, 57, 53, ${(intensity * 0.75).toFixed(2)})`
+              : `rgba(216, 224, 232, ${(intensity * 0.32).toFixed(2)})`;
+            ctx.fillRect(x - s / 2, y - s / 2, s, s);
+          }
+        }
+      }
+      if (!reduced) requestAnimationFrame(draw);
+    }
+
+    resize();
+    if (!reduced) requestAnimationFrame(draw);
+    new ResizeObserver(resize).observe(canvas);
+  }
+</script>

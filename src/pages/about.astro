@@ -1,140 +1,240 @@
 ---
 import Base from "../layouts/Base.astro";
-import Button from "../components/Button.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import StandardGrid from "../components/StandardGrid.astro";
+import { publishedCves } from "../data/cves";
 ---
 
-<Base title="About" current="about">
-  <article class="page">
-    <header class="page__head">
-      <h1 class="page__title">About</h1>
-      <p class="page__lead">
-        f3nri is an independent security research team studying real software vulnerabilities, AI
-        agent safety, and defensive monitoring.
-      </p>
-    </header>
-
-    <section aria-labelledby="how-title">
-      <h2 id="how-title">How we work.</h2>
-      <div class="prose">
-        <p>
-          We publish only what we can reproduce and back with evidence — minimal code paths, real
-          patch diffs, and open evaluation harnesses.
-        </p>
-        <p>
-          What we learn informs the tools we build, from brand-impersonation monitoring to mock-tool
-          benchmarks for tool-using security agents.
+<Base
+  title="About — F3NRI"
+  description="F3NRI is an independent security research team studying software vulnerabilities, AI agent safety, and defensive monitoring."
+>
+  <SiteHeader />
+  <main>
+    <section class="a-hero" aria-labelledby="about-title">
+      <div class="a-hero__inner">
+        <span class="kicker a-hero__kicker">Independent security research</span>
+        <h1 id="about-title" class="a-hero__title">
+          About F3NRI.
+        </h1>
+        <p class="a-hero__lead">
+          F3NRI is an independent security research team studying real software vulnerabilities, AI
+          agent safety, and defensive monitoring.
         </p>
       </div>
     </section>
 
-    <section aria-labelledby="profile-title">
-      <h2 id="profile-title">Lab profile.</h2>
-      <dl class="dossier">
-        <div class="dossier__row">
-          <dt>Focus</dt>
-          <dd>Web authorization flaws, AI agent prompt-injection safety, brand monitoring.</dd>
+    <section class="a-profile" aria-labelledby="how-title">
+      <div class="a-profile__inner">
+        <div class="a-profile__copy reveal">
+          <h2 id="how-title">How we work.</h2>
+          <p>
+            We publish only what we can reproduce and back with evidence — minimal code paths, real
+            patch diffs, and open evaluation harnesses.
+          </p>
+          <p>
+            What we learn informs the tools we build, from brand-impersonation monitoring in{" "}
+            <a href="/products/horus">Horus</a> to mock-tool benchmarks for tool-using security
+            agents.
+          </p>
         </div>
-        <div class="dossier__row">
-          <dt>Disclosure</dt>
-          <dd>
-            Coordinated upstream reporting and CVE publication (<a href="/research#cves">6 CVEs</a>,{" "}
-            <a href="/.well-known/security.txt">security.txt</a>).
-          </dd>
-        </div>
-        <div class="dossier__row">
-          <dt>Identity</dt>
-          <dd>Published collectively under the single name f3nri.</dd>
-        </div>
-        <div class="dossier__row">
-          <dt>Open source</dt>
-          <dd>
-            <a href="https://github.com/f3nrilabs" target="_blank" rel="noopener noreferrer">
-              github.com/f3nrilabs <span aria-hidden="true">&#8599;</span>
-            </a>
-          </dd>
-        </div>
-      </dl>
+
+        <dl class="a-dossier reveal" aria-label="Lab profile">
+          <div class="a-dossier__row">
+            <dt class="mono">FOCUS</dt>
+            <dd>Web authorization flaws, AI agent prompt-injection safety, brand monitoring.</dd>
+          </div>
+          <div class="a-dossier__row">
+            <dt class="mono">DISCLOSURE</dt>
+            <dd>
+              Coordinated upstream reporting and CVE publication (
+              <a href="/research#cves">{publishedCves.length} CVEs</a>,{" "}
+              <a href="/.well-known/security.txt">security.txt</a>).
+            </dd>
+          </div>
+          <div class="a-dossier__row">
+            <dt class="mono">IDENTITY</dt>
+            <dd>Published collectively under the single name F3NRI.</dd>
+          </div>
+          <div class="a-dossier__row">
+            <dt class="mono">OPEN SOURCE</dt>
+            <dd>
+              <a href="https://github.com/f3nrilabs" target="_blank" rel="noopener noreferrer">
+                github.com/f3nrilabs &nearr;
+              </a>
+              <span class="a-sep">&middot;</span>
+              <a href="https://github.com/f3nri" target="_blank" rel="noopener noreferrer">
+                github.com/f3nri &nearr;
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
     </section>
 
-    <section class="closing" aria-labelledby="talk-title">
-      <h2 id="talk-title">Talk to us.</h2>
-      <Button href="/contact">Contact f3nri</Button>
+    <StandardGrid />
+
+    <section class="a-cta" aria-labelledby="talk-title">
+      <div class="a-cta__inner">
+        <div>
+          <h2 id="talk-title">Talk to us.</h2>
+          <p>
+            Research collaboration, responsible disclosure, or updates on Horus. We read every
+            message directly.
+          </p>
+        </div>
+        <a href="/contact" class="btn btn--accent">
+          <span>Contact F3NRI</span>
+          <span class="btn__arrow" aria-hidden="true">
+            &rarr;
+          </span>
+        </a>
+      </div>
     </section>
-  </article>
+  </main>
+  <SiteFooter />
 </Base>
 
 <style>
-  .page {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-16);
-    max-width: var(--content-max);
-    margin: 0 auto;
-    padding: var(--space-16) var(--gutter) var(--space-24);
-  }
-  .page__title {
-    font-size: var(--text-section);
-  }
-  .page__head,
-  section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-  .page__lead {
-    margin: 0;
-    max-width: 60ch;
-    color: var(--text-muted);
-    font-size: var(--text-lg);
-  }
-  .prose {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-  .prose p {
-    margin: 0;
-    max-width: 60ch;
-    font-size: var(--text-lg);
-  }
-  .dossier {
-    margin: 0;
-    max-width: 48rem;
-    border-top: 1px solid var(--border);
-  }
-  .dossier__row {
-    display: grid;
-    grid-template-columns: 9rem minmax(0, 1fr);
-    gap: var(--space-4);
-    padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--border);
-    align-items: baseline;
-  }
-  .dossier__row dt {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-  }
-  .dossier__row dd {
-    margin: 0;
-    font-size: var(--text-base);
-    color: var(--text);
-  }
-  .closing {
-    align-items: flex-start;
+  .a-hero {
+    background: var(--f3nri-dark);
+    color: var(--ink-light);
+    border-bottom: 1px solid var(--line-dark);
+    padding-block: clamp(4rem, 9vw, 7rem) clamp(3rem, 6vw, 4.5rem);
   }
 
-  @media (max-width: 48rem) {
-    .page {
-      gap: var(--space-12);
-      padding-block: var(--space-12) var(--space-16);
+  .a-hero__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+
+  .a-hero__kicker {
+    color: var(--ink-light-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .a-hero__title {
+    font-size: var(--text-display);
+  }
+
+  .a-hero__lead {
+    margin: 1.5rem 0 0;
+    max-width: 38rem;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--ink-light-muted);
+  }
+
+  .a-profile {
+    background: var(--f3nri-light);
+    color: var(--ink-dark);
+    border-bottom: 1px solid var(--line-light);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .a-profile__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .a-profile__copy h2 {
+    font-size: var(--text-h2);
+    margin-bottom: 1.5rem;
+  }
+
+  .a-profile__copy p {
+    margin: 0 0 1.25rem;
+    font-size: 1.02rem;
+    line-height: 1.68;
+    color: var(--ink-dark-muted);
+    max-width: 34rem;
+  }
+
+  .a-profile__copy a {
+    color: var(--ink-dark);
+    border-bottom: 2px solid var(--f3nri-accent);
+  }
+
+  .a-dossier {
+    margin: 0;
+    border-top: 1px solid var(--line-light);
+  }
+
+  .a-dossier__row {
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--line-light);
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .a-dossier__row dt {
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
+    color: var(--ink-dark-muted);
+    padding-top: 0.25rem;
+  }
+
+  .a-dossier__row dd {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.55;
+    color: var(--ink-dark);
+  }
+
+  .a-dossier__row a {
+    color: #c62828;
+    border-bottom: 1px solid rgba(229, 57, 53, 0.4);
+  }
+
+  .a-sep {
+    margin-inline: 0.45rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .a-cta {
+    background: var(--f3nri-dark);
+    color: var(--ink-light);
+    border-top: 1px solid var(--line-dark);
+    padding-block: clamp(4rem, 8vw, 6.5rem);
+  }
+
+  .a-cta__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .a-cta__inner h2 {
+    font-size: var(--text-h2);
+  }
+
+  .a-cta__inner p {
+    margin: 0.85rem 0 0;
+    max-width: 34rem;
+    color: var(--ink-light-muted);
+    font-size: 1rem;
+  }
+
+  @media (max-width: 56rem) {
+    .a-profile__inner {
+      grid-template-columns: 1fr;
     }
-    .dossier__row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-1);
+    .a-dossier__row {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
     }
   }
 </style>

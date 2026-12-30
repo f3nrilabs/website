@@ -1,0 +1,260 @@
+---
+const metrics = [
+  {
+    value: "13",
+    suffix: "",
+    label: "Published CVEs",
+    sub: "CNA: VULNCHECK",
+    href: "#cves",
+  },
+  {
+    value: "15",
+    suffix: "",
+    label: "Projects Credited",
+    sub: "VERIFIED FIXES",
+    href: "#work",
+  },
+  {
+    value: "2",
+    suffix: "",
+    label: "Open-Source Tools",
+    sub: "PUBLIC REPOS",
+    href: "#work",
+  },
+];
+---
+
+<section class="metrics" id="metrics" aria-label="F3NRI published metrics">
+  <div class="metrics__inner">
+    <div class="metrics__media">
+      <img
+        src="/images/metric-editorial.jpg"
+        alt="Severed machined steel chain link on a matte black server blade with a crimson indicator"
+        width="600"
+        height="800"
+        loading="lazy"
+      />
+    </div>
+
+    {metrics.map((m, idx) => (
+      <a href={m.href} class="metric-card" data-metric-card data-target={m.value}>
+        <div class="metric-card__value" aria-label={`${m.value}${m.suffix} ${m.label}`}>
+          <span class="odometer" data-odometer>
+            {m.value}
+          </span>
+          {m.suffix && <span class="metric-card__suffix">{m.suffix}</span>}
+        </div>
+
+        <div class="metric-card__meta">
+          <span class="metric-card__label mono">{m.label}</span>
+          <span class="metric-card__sub mono" data-scramble={m.sub} data-delay={idx * 120}>
+            <span class="metric-card__sq" aria-hidden="true"></span>
+            <span class="scramble-text">{m.sub}</span>
+          </span>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .metrics {
+    background: var(--f3nri-light);
+    color: var(--ink-dark);
+    border-bottom: 1px solid var(--line-light);
+  }
+
+  .metrics__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) repeat(3, minmax(0, 1fr));
+  }
+
+  .metrics__media {
+    position: relative;
+    overflow: hidden;
+    background: var(--f3nri-dark);
+    border-right: 1px solid var(--line-light);
+    aspect-ratio: 3 / 4;
+  }
+
+  .metrics__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease-out-expo);
+  }
+
+  .metrics__media:hover img {
+    transform: scale(1.03);
+  }
+
+  .metric-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(1.75rem, 3vw, 2.75rem);
+    border-right: 1px solid var(--line-light);
+    background: var(--f3nri-light);
+    transition: background-color var(--dur-fast) ease;
+    min-height: 16rem;
+  }
+
+  .metric-card:last-child {
+    border-right: none;
+  }
+
+  .metric-card:hover {
+    background: var(--f3nri-white);
+  }
+
+  .metric-card__value {
+    font-family: var(--font-display);
+    font-size: var(--text-metric);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: baseline;
+  }
+
+  .metric-card__suffix {
+    color: var(--f3nri-accent);
+  }
+
+  .metric-card__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-light);
+  }
+
+  .metric-card__label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dark);
+  }
+
+  .metric-card__sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-dark-muted);
+  }
+
+  .metric-card__sq {
+    width: 0.42rem;
+    height: 0.42rem;
+    background: var(--f3nri-accent);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 64rem) {
+    .metrics__inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .metrics__media {
+      border-bottom: 1px solid var(--line-light);
+      aspect-ratio: 4 / 3;
+    }
+    .metric-card {
+      border-bottom: 1px solid var(--line-light);
+    }
+    .metric-card:nth-child(2n) {
+      border-right: none;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .metrics__inner {
+      grid-template-columns: 1fr;
+    }
+    .metrics__media,
+    .metric-card {
+      border-right: none;
+    }
+  }
+</style>
+
+<script>
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const section = document.getElementById("metrics");
+  const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#";
+
+  function animateCounter(el: HTMLElement, target: number) {
+    const start = performance.now();
+    const duration = 950;
+    function tick(now: number) {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = String(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = String(target);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function scrambleText(el: HTMLElement, finalText: string, delay: number) {
+    setTimeout(() => {
+      let frame = 0;
+      const totalFrames = 22;
+      const id = window.setInterval(() => {
+        frame++;
+        const resolved = Math.floor((frame / totalFrames) * finalText.length);
+        let out = "";
+        for (let i = 0; i < finalText.length; i++) {
+          if (finalText[i] === " " || finalText[i] === ":") {
+            out += finalText[i];
+          } else if (i < resolved) {
+            out += finalText[i];
+          } else {
+            out += glyphs[Math.floor(Math.random() * glyphs.length)];
+          }
+        }
+        el.textContent = out;
+        if (frame >= totalFrames) {
+          el.textContent = finalText;
+          clearInterval(id);
+        }
+      }, 32);
+    }, delay);
+  }
+
+  if (section && !reduced && "IntersectionObserver" in window) {
+    let triggered = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !triggered) {
+            triggered = true;
+            section.querySelectorAll<HTMLElement>("[data-metric-card]").forEach((card) => {
+              const target = Number(card.dataset.target || "0");
+              const odo = card.querySelector<HTMLElement>("[data-odometer]");
+              if (odo && Number.isFinite(target)) animateCounter(odo, target);
+
+              const sub = card.querySelector<HTMLElement>("[data-scramble]");
+              const textNode = sub?.querySelector<HTMLElement>(".scramble-text");
+              if (sub && textNode) {
+                scrambleText(
+                  textNode,
+                  sub.dataset.scramble || "",
+                  Number(sub.dataset.delay || "0"),
+                );
+              }
+            });
+            io.disconnect();
+          }
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(section);
+  }
+</script>

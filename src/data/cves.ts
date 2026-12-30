@@ -1,5 +1,6 @@
 /**
- * Published CVE records attributed to f3nri, backed by official cve.org (VulnCheck CNA) entries.
+ * Published CVE records attributed to F3NRI.
+ * All 13 entries are PUBLISHED on cve.org (CNA: VulnCheck).
  */
 export interface CveRecord {
   id: string;
@@ -15,10 +16,129 @@ export interface CveRecord {
   summary: string;
   cveUrl: string;
   vulncheckUrl: string;
-  writeupSlug: string;
+  writeupSlug?: string;
 }
 
 export const publishedCves: readonly CveRecord[] = [
+  {
+    id: "CVE-2026-160894",
+    product: "TimeTracker",
+    vendor: "DRYTRIX",
+    affected: "4.20.0 – < 5.25.1",
+    fixed: "5.25.1",
+    cwe: "CWE-862",
+    cvss31: "5.4",
+    cvss40: "5.3",
+    severity: "medium",
+    published: "2026-12-28",
+    summary:
+      "API v1 comment endpoints skip project access checks, letting comment-scoped tokens read and add comments on unauthorized projects.",
+    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-160894",
+    vulncheckUrl:
+      "https://www.vulncheck.com/advisories/drytrix-timetracker-4.20.0-before-5.25.1-missing-authorization-via-api-v1-comments",
+  },
+  {
+    id: "CVE-2026-160895",
+    product: "TimeTracker",
+    vendor: "DRYTRIX",
+    affected: "4.20.0 – < 5.25.1",
+    fixed: "5.25.1",
+    cwe: "CWE-862",
+    cvss31: "4.3",
+    cvss40: "5.3",
+    severity: "medium",
+    published: "2026-12-28",
+    summary:
+      "GET /api/kiosk/projects ignores the caller's project scope and lists all active project and client names.",
+    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-160895",
+    vulncheckUrl:
+      "https://www.vulncheck.com/advisories/drytrix-timetracker-4.20.0-before-5.25.1-missing-authorization-via-kiosk-project-list",
+  },
+  {
+    id: "CVE-2026-160896",
+    product: "TimeTracker",
+    vendor: "DRYTRIX",
+    affected: "4.0.0 – < 5.25.1",
+    fixed: "5.25.1",
+    cwe: "CWE-862",
+    cvss31: "4.3",
+    cvss40: "5.3",
+    severity: "medium",
+    published: "2026-12-28",
+    summary:
+      "Lead conversion checks only lead ownership, letting users without the create_clients permission create client records.",
+    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-160896",
+    vulncheckUrl:
+      "https://www.vulncheck.com/advisories/drytrix-timetracker-4.0.0-before-5.25.1-missing-authorization-via-lead-conversion",
+  },
+  {
+    id: "CVE-2026-160231",
+    product: "ryot",
+    vendor: "IgnisDa",
+    affected: "7.4.0 – < 10.7.1",
+    fixed: "10.7.1",
+    cwe: "CWE-863",
+    cvss31: "8.2",
+    cvss40: "8.8",
+    severity: "high",
+    published: "2026-12-26",
+    summary:
+      "Public profile and access link sessions are treated as the account owner's session, exposing integration credentials and allowing API token creation.",
+    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-160231",
+    vulncheckUrl:
+      "https://www.vulncheck.com/advisories/ryot-7.4.0-before-10.7.1-authorization-bypass-via-public-profile-and-access-link-sessions",
+  },
+  {
+    id: "CVE-2026-160230",
+    product: "orbit",
+    vendor: "schmitech",
+    affected: "2.3.1 – < 2.3.7",
+    fixed: "2.3.7",
+    cwe: "CWE-89",
+    cvss31: "7.2",
+    cvss40: "8.6",
+    severity: "high",
+    published: "2026-12-26",
+    summary:
+      "SQL injection through an unvalidated adapter config.table value lets operators steal admin session tokens and escalate privileges.",
+    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-160230",
+    vulncheckUrl:
+      "https://www.vulncheck.com/advisories/schmitech-orbit-2.3.1-before-2.3.7-sql-injection-via-qassqlretriever-config-table",
+  },
+  {
+    id: "CVE-2026-160021",
+    product: "Taskosaur",
+    vendor: "Taskosaur",
+    affected: "< 0.1.4",
+    fixed: "0.1.4",
+    cwe: "CWE-639",
+    cvss31: "8.3",
+    cvss40: "8.7",
+    severity: "high",
+    published: "2026-12-25",
+    summary:
+      "Jira sync matches jiraIssueId values globally, letting authenticated users take over other tenants' tasks and read their descriptions and comments.",
+    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-160021",
+    vulncheckUrl:
+      "https://www.vulncheck.com/advisories/taskosaur-before-0.1.4-cross-tenant-task-takeover-via-jira-sync",
+  },
+  {
+    id: "CVE-2026-160022",
+    product: "Taskosaur",
+    vendor: "Taskosaur",
+    affected: "< 0.1.4",
+    fixed: "0.1.4",
+    cwe: "CWE-863",
+    cvss31: "7.6",
+    cvss40: "7.2",
+    severity: "high",
+    published: "2026-12-25",
+    summary:
+      "RolesGuard trusts a caller-supplied organizationId, exposing other tenants' Jira and Trello integrations to use, changes, or deletion.",
+    cveUrl: "https://www.cve.org/CVERecord?id=CVE-2026-160022",
+    vulncheckUrl:
+      "https://www.vulncheck.com/advisories/taskosaur-before-0.1.4-cross-tenant-authorization-bypass-via-organizationid-in-rolesguard",
+  },
   {
     id: "CVE-2026-158815",
     product: "telo",

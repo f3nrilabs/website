@@ -1,0 +1,240 @@
+---
+const pgpFingerprint = "4941 B770 C40C E520 F81C 8184 2780 DDAB D676 7400";
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="contact__inner">
+    <div class="contact__left">
+      <h2 id="contact-title" class="contact__title">
+        Talk to us<span class="pixel-block" aria-hidden="true"></span>
+      </h2>
+
+      <div class="contact__media reveal">
+        <img
+          src="/images/contact-editorial.jpg"
+          alt="Minimalist monochrome matte-carbon and brushed-steel architectural monoliths with a thin crimson accent edge"
+          width="960"
+          height="720"
+          loading="lazy"
+        />
+      </div>
+    </div>
+
+    <div class="contact__right reveal">
+      <h3 class="contact__sub">
+        Collaborate, disclose, or ask about Horus
+        <span class="pixel-block pixel-block--sm" aria-hidden="true"></span>
+      </h3>
+
+      <div class="contact__details">
+        <a href="mailto:hello@f3nri.com" class="contact__email mono">
+          hello@f3nri.com
+        </a>
+        <p class="contact__note">
+          Independent security research team. No forms, no trackers — we read every message
+          directly.
+        </p>
+
+        <div class="pgp-box">
+          <span class="pgp-box__label mono">PGP FINGERPRINT</span>
+          <div class="pgp-box__row">
+            <code class="pgp-box__code mono" id="pgp-fp">
+              {pgpFingerprint}
+            </code>
+            <button type="button" class="pgp-box__copy mono" id="copy-pgp-btn">
+              COPY
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact__actions">
+        <a href="mailto:hello@f3nri.com" class="btn btn--dark">
+          <span>Send an email</span>
+          <span class="btn__arrow" aria-hidden="true">
+            &rarr;
+          </span>
+        </a>
+        <a href="mailto:hello@f3nri.com?subject=Horus%20early%20access" class="btn btn--ghost-dark">
+          <span>Horus updates</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    background: var(--f3nri-light);
+    color: var(--ink-dark);
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+    border-bottom: 1px solid var(--line-light);
+  }
+
+  .contact__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: start;
+  }
+
+  .contact__title {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    margin-bottom: 2.25rem;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.2rem;
+  }
+
+  .pixel-block {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    background: var(--f3nri-accent);
+    margin-left: 0.08em;
+    vertical-align: baseline;
+  }
+
+  .pixel-block--sm {
+    width: 0.45em;
+    height: 0.45em;
+  }
+
+  .contact__media {
+    overflow: hidden;
+    border: 1px solid var(--line-light);
+    background: var(--f3nri-carbon);
+    aspect-ratio: 4 / 3;
+  }
+
+  .contact__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .contact__right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 0.5rem;
+  }
+
+  .contact__sub {
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.8vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    max-width: 18ch;
+  }
+
+  .contact__details {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-light);
+  }
+
+  .contact__email {
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    font-weight: 600;
+    color: var(--ink-dark);
+    width: fit-content;
+    border-bottom: 2px solid var(--f3nri-accent);
+    padding-bottom: 2px;
+  }
+
+  .contact__note {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--ink-dark-muted);
+    max-width: 28rem;
+  }
+
+  .pgp-box {
+    margin-top: 0.5rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line-light);
+    background: var(--f3nri-white);
+  }
+
+  .pgp-box__label {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-dark-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .pgp-box__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .pgp-box__code {
+    font-size: 0.74rem;
+    color: var(--ink-dark);
+    word-break: break-word;
+  }
+
+  .pgp-box__copy {
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--line-light);
+    background: transparent;
+    color: var(--ink-dark);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .pgp-box__copy:hover {
+    background: var(--f3nri-accent);
+    border-color: var(--f3nri-accent);
+    color: #fff;
+  }
+
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 56rem) {
+    .contact__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const copyBtn = document.getElementById("copy-pgp-btn");
+  const fpEl = document.getElementById("pgp-fp");
+  copyBtn?.addEventListener("click", async () => {
+    const text = fpEl?.textContent?.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      const prev = copyBtn.textContent;
+      copyBtn.textContent = "COPIED";
+      setTimeout(() => {
+        copyBtn.textContent = prev || "COPY";
+      }, 1800);
+    } catch {
+      copyBtn.textContent = "SELECT";
+    }
+  });
+</script>

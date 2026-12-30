@@ -1,242 +1,30 @@
 ---
 import Base from "../layouts/Base.astro";
-import Button from "../components/Button.astro";
-import Card from "../components/Card.astro";
-import ColorBlock from "../components/ColorBlock.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import Hero from "../components/Hero.astro";
-import Pill from "../components/Pill.astro";
-import ResearchList from "../components/ResearchList.astro";
-import { publishedCves } from "../data/cves";
-import { getPublishedResearch } from "../lib/research";
-
-const labPosts = (await getPublishedResearch()).slice(0, 3);
+import MetricsStrip from "../components/MetricsStrip.astro";
+import ProcessSection from "../components/ProcessSection.astro";
+import HorusSpotlight from "../components/HorusSpotlight.astro";
+import SelectedWork from "../components/SelectedWork.astro";
+import CveLedgerSection from "../components/CveLedgerSection.astro";
+import StandardGrid from "../components/StandardGrid.astro";
+import FaqSection from "../components/FaqSection.astro";
+import ContactSection from "../components/ContactSection.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 ---
 
 <Base>
-  <Hero
-    colorway="brand"
-    titleSize="display"
-    label="research · tools · intel"
-    title={"Break the chain\nbefore it breaks you."}
-  >
-    <Fragment slot="lead">
-      <p>
-        f3nri is an independent security research team. We study threats, build the tools to catch
-        them, and publish what we find.
-      </p>
-    </Fragment>
-    <Fragment slot="actions">
-      <Button variant="dark" href="/research">
-        Read research
-      </Button>
-      <Button variant="ghost" href="/research#cves">
-        Published CVEs
-      </Button>
-    </Fragment>
-  </Hero>
-
-  <div class="proof" aria-label="Published work summary">
-    <div class="proof__inner">
-      <a href="/research#cves">{publishedCves.length} published CVEs</a>
-      <span aria-hidden="true">·</span>
-      <a href="/research">{labPosts.length} technical write-ups</a>
-      <span aria-hidden="true">·</span>
-      <a href="https://github.com/f3nrilabs" target="_blank" rel="noopener noreferrer">
-        Open-source evals on GitHub
-      </a>
-    </div>
-  </div>
-
-  <section class="lab" aria-labelledby="lab-title">
-    <div class="lab__head">
-      <h2 id="lab-title">From the lab.</h2>
-      <a class="lab__all" href="/research">
-        All research &rarr;
-      </a>
-    </div>
-
-    {labPosts.length === 0 ? (
-      <p class="lab__empty">No write-ups published yet.</p>
-    ) : (
-      <ResearchList posts={labPosts} />
-    )}
-
-    <p class="lab__cve-line">
-      <span class="lab__cve-label">Published CVEs</span>
-      <span class="lab__cve-meta">{publishedCves.length} assigned — telo, DRYTRIX TimeTracker</span>
-      <a href="/research#cves">View ledger &rarr;</a>
-    </p>
-  </section>
-
-  <ColorBlock colorway="horus">
-    <div class="horus__head">
-      <Pill label="product 01 · in active development · demo paused" />
-      <h2 class="horus__title">Horus</h2>
-      <p class="horus__lead">
-        Monitors Certificate Transparency logs and daily newly-registered-domain feeds for lookalike
-        domains, verifies live DNS and HTTP signals, and alerts with evidence.
-      </p>
-    </div>
-
-    <div class="horus__grid">
-      <Card onMedia label="watch" title="CT logs &amp; NRD feeds">
-        Collects brand candidates from Certificate Transparency queries and daily
-        newly-registered-domain feeds.
-      </Card>
-      <Card onMedia label="score" title="Deterministic scoring">
-        Scores lookalikes for typosquats, homoglyphs and combosquats with an inspectable rule
-        breakdown.
-      </Card>
-      <Card onMedia label="alert" title="Verified alerts">
-        Resolves DNS, fetches HTTP with SSRF guards, and sends evidence-backed alerts via Telegram
-        or webhook.
-      </Card>
-    </div>
-
-    <div class="horus__actions">
-      <Button variant="dark" href="/products/horus">
-        See Horus
-      </Button>
-      <Button variant="ghost" href="/contact">
-        Contact us
-      </Button>
-    </div>
-  </ColorBlock>
-
-  <ColorBlock colorway="dark" align="center">
-    <h2 class="cta__title">Talk to us.</h2>
-    <p class="cta__lead">
-      Research collaboration, responsible disclosure, or updates on Horus. We read every message.
-    </p>
-    <Button variant="primary" href="/contact">
-      Contact f3nri
-    </Button>
-  </ColorBlock>
+  <SiteHeader />
+  <main>
+    <Hero />
+    <MetricsStrip />
+    <ProcessSection />
+    <HorusSpotlight />
+    <SelectedWork />
+    <CveLedgerSection />
+    <StandardGrid />
+    <FaqSection />
+    <ContactSection />
+  </main>
+  <SiteFooter />
 </Base>
-
-<style>
-  .proof {
-    border-bottom: 1px solid var(--border);
-  }
-  .proof__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-    max-width: var(--content-max);
-    margin: 0 auto;
-    padding: var(--space-4) var(--gutter);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-variant-numeric: tabular-nums;
-    color: var(--text-muted);
-  }
-  .proof__inner a {
-    color: var(--text);
-    text-decoration: none;
-  }
-  .proof__inner a:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-  .lab {
-    max-width: var(--content-max);
-    margin: 0 auto;
-    padding: var(--space-24) var(--gutter);
-  }
-  .lab__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin-bottom: var(--space-8);
-  }
-  .lab__head h2 {
-    font-size: var(--text-section);
-  }
-  .lab__all {
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    color: var(--text);
-    text-decoration: none;
-  }
-  .lab__all:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-  .lab__empty {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--text-lg);
-  }
-  .lab__cve-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-3) var(--space-6);
-    margin: var(--space-6) 0 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-variant-numeric: tabular-nums;
-  }
-  .lab__cve-label {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-  }
-  .lab__cve-meta {
-    color: var(--text);
-  }
-  .lab__cve-line a {
-    margin-left: auto;
-    color: var(--accent);
-    text-decoration: none;
-  }
-  .lab__cve-line a:hover {
-    text-decoration: underline;
-  }
-  .horus__head {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-6);
-  }
-  .horus__title {
-    font-size: var(--text-giant);
-  }
-  .horus__lead {
-    margin: 0;
-    max-width: 38rem;
-    color: var(--text-on-media);
-    font-size: var(--text-lg);
-  }
-  .horus__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
-    gap: var(--space-6);
-  }
-  .horus__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-  .cta__title {
-    font-size: var(--text-display);
-  }
-  .cta__lead {
-    margin: 0;
-    max-width: 34rem;
-    color: var(--text-on-media);
-    font-size: var(--text-lg);
-  }
-
-  @media (max-width: 48rem) {
-    .lab {
-      padding-block: var(--space-16);
-    }
-    .lab__cve-line a {
-      margin-left: 0;
-    }
-  }
-</style>

@@ -1,0 +1,154 @@
+---
+const faqs = [
+  {
+    q: "How do I report a vulnerability or reach F3NRI securely?",
+    a: "Email hello@f3nri.com directly. For sensitive disclosures, encrypt your message using our PGP key (fingerprint: 4941 B770 C40C E520 F81C 8184 2780 DDAB D676 7400), also published via /.well-known/pgp.txt and /.well-known/security.txt on the live site.",
+  },
+  {
+    q: "What is the current status of Horus?",
+    a: "Horus is open-source (AGPL-3.0) and in active development. The hosted demo is currently paused while we harden lookalike matching, collector resilience, and verification pipelines. Email us if you want notice when testing reopens.",
+  },
+  {
+    q: "How are F3NRI's 13 CVEs verified and assigned?",
+    a: "All 13 published CVEs are officially assigned and published on cve.org via VulnCheck CNA. Every entry in the ledger links directly to both its cve.org record and its corresponding VulnCheck advisory.",
+  },
+  {
+    q: "Why does the site have no tracking or contact forms?",
+    a: "We build for skeptical security practitioners. Skipping analytics, cookies, and form backends keeps the attack surface minimal, load times near-instant, and privacy intact.",
+  },
+];
+---
+
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <div class="faq__inner">
+    <div class="faq__head reveal">
+      <h2 id="faq-title" class="faq__title">
+        Questions.
+      </h2>
+      <span class="faq__tag mono">// FAQ</span>
+    </div>
+
+    <div class="faq__list">
+      {faqs.map((item) => (
+        <details class="faq-item">
+          <summary class="faq-item__summary mono">
+            <span class="faq-item__icon" aria-hidden="true"></span>
+            <span>{item.q}</span>
+          </summary>
+          <div class="faq-item__answer">
+            <p>{item.a}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    background: var(--f3nri-dark);
+    color: var(--ink-light);
+    border-top: 1px solid var(--line-dark);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .faq__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+
+  .faq__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .faq__title {
+    font-size: var(--text-h2);
+  }
+
+  .faq__tag {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--f3nri-accent);
+  }
+
+  .faq__list {
+    border-top: 1px solid var(--line-dark);
+  }
+
+  .faq-item__summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.55rem 0;
+    font-size: 0.84rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: color var(--dur-fast) ease;
+  }
+
+  .faq-item__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__summary:hover {
+    color: var(--f3nri-ice-steel);
+  }
+
+  .faq-item__icon {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .faq-item__icon::before,
+  .faq-item__icon::after {
+    content: "";
+    position: absolute;
+    background: var(--f3nri-accent);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition:
+      transform 240ms var(--ease-out-expo),
+      opacity 240ms ease;
+  }
+
+  .faq-item__icon::before {
+    width: 14px;
+    height: 1.5px;
+  }
+
+  .faq-item__icon::after {
+    width: 1.5px;
+    height: 14px;
+  }
+
+  details[open] .faq-item__icon::after {
+    transform: translate(-50%, -50%) scaleY(0);
+    opacity: 0;
+  }
+
+  .faq-item__answer {
+    padding: 0 0 1.6rem 2.1rem;
+    max-width: 44rem;
+  }
+
+  .faq-item__answer p {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--ink-light-muted);
+  }
+</style>

@@ -1,0 +1,155 @@
+---
+const principles = [
+  {
+    title: "Evidence first.",
+    text: "Every advisory ships with reproducible steps, exact version boundaries, and public references — never speculation.",
+  },
+  {
+    title: "Deterministic scoring.",
+    text: "Our tools score risk using inspectable rules instead of black-box guesses, so teams understand every alert.",
+  },
+  {
+    title: "Zero telemetry.",
+    text: "No trackers, no third-party analytics, and no dark patterns. Fast static architecture built for skeptical engineers.",
+  },
+  {
+    title: "Responsible disclosure.",
+    text: "We coordinate directly with vendors, verify patches before publication, and publish CVEs through VulnCheck CNA.",
+  },
+  {
+    title: "Open-source tooling.",
+    text: "Two public tools and open evaluation suites so defenders can audit, self-host, and extend our work.",
+  },
+  {
+    title: "Independent research.",
+    text: "No sponsored verdicts or pay-to-play reports. Findings speak strictly through their technical impact.",
+  },
+];
+---
+
+<section class="standard" id="standard" aria-labelledby="standard-title">
+  <div class="standard__inner">
+    <div class="standard__head reveal">
+      <div>
+        <h2 id="standard-title">What's in an advisory.</h2>
+        <div class="standard__kicker">
+          <span class="kicker">Every finding, the same standard.</span>
+        </div>
+      </div>
+      <span class="standard__tag mono">// THE STANDARD</span>
+    </div>
+
+    <div class="standard__grid">
+      {principles.map((p, i) => (
+        <div class={`standard-cell reveal ${i === 4 ? "standard-cell--accent" : ""}`}>
+          <h3 class="standard-cell__title mono">
+            {i === 4 && <span class="standard-cell__sq" aria-hidden="true"></span>}
+            {p.title}
+          </h3>
+          <p class="standard-cell__text">{p.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .standard {
+    background: var(--f3nri-light);
+    color: var(--ink-dark);
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  .standard__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+
+  .standard__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .standard__head h2 {
+    font-size: var(--text-h2);
+  }
+
+  .standard__kicker {
+    margin-top: 1.15rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .standard__tag {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--f3nri-accent-ink);
+  }
+
+  .standard__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line-light);
+    border-left: 1px solid var(--line-light);
+  }
+
+  .standard-cell {
+    padding: clamp(1.75rem, 3.2vw, 2.75rem);
+    border-right: 1px solid var(--line-light);
+    border-bottom: 1px solid var(--line-light);
+    background: var(--f3nri-light);
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  .standard-cell:hover {
+    background: var(--f3nri-white);
+  }
+
+  .standard-cell__title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dark);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .standard-cell--accent .standard-cell__title {
+    color: var(--f3nri-accent-ink);
+  }
+
+  .standard-cell__sq {
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--f3nri-accent);
+    flex-shrink: 0;
+  }
+
+  .standard-cell__text {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ink-dark-muted);
+    max-width: 24rem;
+  }
+
+  @media (max-width: 58rem) {
+    .standard__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .standard__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

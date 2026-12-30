@@ -1,121 +1,269 @@
 ---
 import Base from "../../layouts/Base.astro";
-import CveLedger from "../../components/CveLedger.astro";
-import ResearchList from "../../components/ResearchList.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import CveLedgerSection from "../../components/CveLedgerSection.astro";
 import { publishedCves } from "../../data/cves";
-import { getPublishedResearch } from "../../lib/research";
+import { estimateReadingMinutes, formatDate, getPublishedResearch } from "../../lib/research";
 
 const posts = await getPublishedResearch();
 ---
 
 <Base
-  current="research"
-  title="Research"
-  description="Vulnerability research, agent security evaluations, advisories and published CVEs from f3nri."
+  title="Research & Advisories — F3NRI"
+  description="Technical write-ups, AI agent safety benchmarks, and 13 published CVEs from F3NRI."
 >
-  <div class="page">
-    <header class="head">
-      <h1 class="head__title">Research</h1>
-      <p class="head__lead">
-        Vulnerability research, agent security evaluations and published advisories.
-      </p>
-      <p class="head__links">
-        <a href="#write-ups">Write-ups ({posts.length})</a>
-        <span aria-hidden="true">·</span>
-        <a href="#cves">CVE ledger ({publishedCves.length})</a>
-      </p>
-    </header>
+  <SiteHeader />
+  <main>
+    <section class="r-hero" aria-labelledby="research-title">
+      <div class="r-hero__inner">
+        <span class="kicker r-hero__kicker">Write-ups &middot; benchmarks &middot; advisories</span>
+        <h1 id="research-title" class="r-hero__title">
+          Research.
+        </h1>
+        <p class="r-hero__lead">
+          Evidence-backed vulnerability analyses, open evaluation harnesses, and coordinated
+          disclosures. No marketing fluff.
+        </p>
 
-    <section class="section" aria-labelledby="write-ups">
-      <h2 id="write-ups" class="section__label">
-        Write-ups &amp; advisories
-      </h2>
-      {posts.length === 0 ? (
-        <p class="empty">No write-ups published yet.</p>
-      ) : (
-        <ResearchList posts={posts} />
-      )}
+        <div class="r-hero__stats mono">
+          <a href="#cves">{publishedCves.length} PUBLISHED CVEs</a>
+          <span aria-hidden="true">/</span>
+          <span>{posts.length} TECHNICAL WRITE-UPS</span>
+          <span aria-hidden="true">/</span>
+          <span>CNA: VULNCHECK</span>
+        </div>
+      </div>
     </section>
 
-    <section class="section" aria-labelledby="cves">
-      <h2 id="cves" class="section__label">
-        Published CVEs
-      </h2>
-      <CveLedger cves={publishedCves} />
+    <section class="r-list" aria-labelledby="writeups-title">
+      <div class="r-list__inner">
+        <div class="r-list__head reveal">
+          <h2 id="writeups-title">Technical write-ups.</h2>
+          <span class="r-list__tag mono">// PUBLICATIONS</span>
+        </div>
+
+        <div class="post-rows">
+          {posts.map((post) => {
+            const mins = estimateReadingMinutes(post.body);
+            return (
+              <a href={`/research/${post.id}`} class="post-row reveal">
+                <div class="post-row__meta mono">
+                  <span class="post-row__date">{formatDate(post.data.date)}</span>
+                  <span class={`kind-pill kind-pill--${post.data.kind}`}>{post.data.kind}</span>
+                  <span class="post-row__read">{mins} min read</span>
+                </div>
+
+                <div class="post-row__main">
+                  <h3 class="post-row__title">{post.data.title}</h3>
+                  <p class="post-row__summary">{post.data.summary}</p>
+                  {post.data.tags.length > 0 && (
+                    <div class="post-row__tags mono">
+                      {post.data.tags.map((t) => (
+                        <span>#{t}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <span class="post-row__arrow" aria-hidden="true">
+                  &rarr;
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
     </section>
-  </div>
+
+    <CveLedgerSection defaultExpanded={true} />
+  </main>
+  <SiteFooter />
 </Base>
 
 <style>
-  .page {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-16);
-    max-width: var(--content-max);
-    margin: 0 auto;
-    padding: var(--space-16) var(--gutter) var(--space-24);
-  }
-  .head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding-bottom: var(--space-6);
-    border-bottom: 1px solid var(--border);
-  }
-  .head__title {
-    font-size: clamp(2.75rem, 6vw, 4.5rem);
-  }
-  .head__lead {
-    margin: 0;
-    max-width: var(--measure);
-    color: var(--text-muted);
-    font-size: var(--text-lg);
-  }
-  .head__links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-    margin: var(--space-2) 0 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-variant-numeric: tabular-nums;
-    color: var(--text-muted);
-  }
-  .head__links a {
-    color: var(--text);
-    text-decoration: none;
-  }
-  .head__links a:hover {
-    color: var(--accent);
-    text-decoration: underline;
-  }
-  .section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-  .section__label {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 400;
-    line-height: 1.4;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    scroll-margin-top: calc(var(--header-height) + var(--space-6));
-  }
-  .empty {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--text-lg);
+  .r-hero {
+    background: var(--f3nri-dark);
+    color: var(--ink-light);
+    border-bottom: 1px solid var(--line-dark);
+    padding-block: clamp(4rem, 9vw, 7rem) clamp(3rem, 6vw, 4.5rem);
   }
 
-  @media (max-width: 48rem) {
-    .page {
-      gap: var(--space-12);
-      padding-block: var(--space-12) var(--space-16);
+  .r-hero__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+
+  .r-hero__kicker {
+    color: var(--ink-light-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .r-hero__title {
+    font-size: var(--text-display);
+  }
+
+  .r-hero__lead {
+    margin: 1.5rem 0 0;
+    max-width: 38rem;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--ink-light-muted);
+  }
+
+  .r-hero__stats {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-dark);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    color: var(--f3nri-steel);
+  }
+
+  .r-hero__stats a {
+    color: var(--f3nri-ice-steel);
+    border-bottom: 1px solid var(--f3nri-accent);
+  }
+
+  .r-hero__stats a:hover {
+    color: var(--f3nri-accent);
+  }
+
+  /* Write-ups list */
+  .r-list {
+    background: var(--f3nri-light);
+    color: var(--ink-dark);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .r-list__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+
+  .r-list__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .r-list__head h2 {
+    font-size: var(--text-h2);
+  }
+
+  .r-list__tag {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--f3nri-accent-ink);
+  }
+
+  .post-rows {
+    border-top: 1px solid var(--line-light);
+  }
+
+  .post-row {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr) 2rem;
+    gap: 1.5rem 2.5rem;
+    align-items: start;
+    padding: clamp(1.75rem, 3vw, 2.5rem) 0;
+    border-bottom: 1px solid var(--line-light);
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  .post-row:hover .post-row__title {
+    color: var(--f3nri-accent);
+  }
+
+  .post-row:hover .post-row__arrow {
+    transform: translateX(5px);
+    color: var(--f3nri-accent);
+  }
+
+  .post-row__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-dark-muted);
+  }
+
+  .kind-pill {
+    display: inline-block;
+    width: fit-content;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--line-light);
+    color: var(--ink-dark);
+  }
+
+  .kind-pill--advisory {
+    border-color: var(--f3nri-accent);
+    background: rgba(229, 57, 53, 0.08);
+    color: #c62828;
+  }
+
+  .post-row__title {
+    font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    color: var(--ink-dark);
+    transition: color var(--dur-fast) ease;
+  }
+
+  .post-row__summary {
+    margin: 0.7rem 0 0;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--ink-dark-muted);
+    max-width: 44rem;
+  }
+
+  .post-row__tags {
+    margin-top: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+    font-size: 0.68rem;
+    color: var(--ink-dark-muted);
+  }
+
+  .post-row__arrow {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    color: var(--ink-dark-muted);
+    padding-top: 0.25rem;
+    transition:
+      transform var(--dur-fast) var(--ease-out-expo),
+      color var(--dur-fast) ease;
+  }
+
+  @media (max-width: 56rem) {
+    .post-row {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .post-row__meta {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+    }
+    .post-row__arrow {
+      display: none;
     }
   }
 </style>

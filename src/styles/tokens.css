@@ -1,135 +1,69 @@
-/*
- * f3nri design tokens. The ONLY place colors, fonts, sizes and spacing are defined.
- * Components use var(--…) from here; a hex value or font name anywhere else is a bug.
- * Source of truth for brand values: github.com/f3nrilabs/brand
- */
 :root {
-  /* brand palette */
-  --color-void: #0b0710;
-  --color-obsidian: #16101e;
-  --color-seam: #2a2135;
-  --color-neon: #f2a1ff;
-  --color-amethyst: #7b2cbf;
-  --color-bone: #ede6f2;
-  --color-ash: #9a92ac;
-  --color-signal: #ff6b8b;
-  --color-electric: #2e3bff; /* blue end of the gradients; used only in the spectrum glow */
+  /* Core F3NRI Palette */
+  --f3nri-black: #000000;
+  --f3nri-dark: #0a0a0a;
+  --f3nri-dark-elevated: #111317;
+  --f3nri-carbon: #1c1f24;
+  --f3nri-white: #ffffff;
+  --f3nri-light: #f4f4f5;
+  --f3nri-light-elevated: #ffffff;
+  --f3nri-steel: #9ba3ae;
+  --f3nri-ice-steel: #d8e0e8;
 
-  /* roles: use these in components, not the palette names */
-  --bg: var(--color-void);
-  --surface: var(--color-obsidian);
-  --surface-raised: #1e1629; /* elevated surface for card hover, table headers, metadata panels */
-  --border: var(--color-seam);
-  --text: var(--color-bone);
-  --text-muted: var(--color-ash);
-  --accent: var(--color-neon);
-  --accent-strong: var(--color-amethyst);
-  --danger: var(--color-signal);
-  --severity-medium: var(--cw-horus-accent);
-  --severity-high: var(--danger);
-  --focus-ring: var(--color-neon);
-  --text-on-media: #fff4fc; /* text placed on a gradient */
+  /* Crimson Accent (AA-calibrated variants) */
+  --f3nri-accent: #e53935;
+  --f3nri-accent-bg: #d32f2f;
+  --f3nri-accent-ink: #c62828;
+  --f3nri-accent-hover: #b71c1c;
+  --f3nri-accent-dim: rgba(229, 57, 53, 0.14);
 
-  /* colorways: one accent per gradient (docs/DESIGN.md, "Colorways") */
-  --cw-brand-accent: var(--color-neon);
-  --cw-horus-accent: #ffb86b;
-  --page-accent: var(--cw-brand-accent); /* set per page / per block from its colorway */
+  /* Ink & Hairlines */
+  --ink-dark: #0a0a0a;
+  --ink-dark-muted: #4b515c;
+  --ink-light: #ffffff;
+  --ink-light-muted: #a6aeb8;
+  --line-dark: rgba(255, 255, 255, 0.12);
+  --line-light: rgba(10, 10, 10, 0.12);
 
-  /* overlays on top of gradients */
-  --glass: rgb(11 7 16 / 0.72);
-  --glass-border: rgb(237 230 242 / 0.12);
-  --scrim: rgb(11 7 16 / 0.6);
-  --scrim-strong: rgb(11 7 16 / 0.78);
-  --ghost-bg: rgb(255 244 252 / 0.14);
-  --ghost-border: rgb(255 244 252 / 0.5);
-  --glow-text: 0 0 40px rgb(255 228 250 / 0.35);
+  /* Shiki syntax colors (css-variables theme in astro.config.mjs) */
+  --astro-code-foreground: #e5ebf1;
+  --astro-code-background: #0a0a0a;
+  --astro-code-color-text: #e5ebf1;
+  --astro-code-color-background: #0a0a0a;
+  --astro-code-token-constant: #ff9c99;
+  --astro-code-token-string: #d8e0e8;
+  --astro-code-token-comment: #9ba3ae;
+  --astro-code-token-keyword: #ff8a87;
+  --astro-code-token-parameter: #e5ebf1;
+  --astro-code-token-function: #ffffff;
+  --astro-code-token-string-expression: #d8e0e8;
+  --astro-code-token-punctuation: #b4bcc6;
+  --astro-code-token-link: #ff9c99;
 
-  /* spectrum light that glides after the pointer on the header (docs/DESIGN.md, "SiteHeader"):
-     a band as tall as the bar, warm core with violet and blue toward its edges.
-     Life at rest and on arrival (T-010): a slow breath in size, a slow colour shimmer,
-     a small one-shot bloom when the pointer enters. */
-  --spectrum-width: 11rem;
-  --spectrum-blur: 0.75rem;
-  --spectrum-opacity: 0.55;
-  --spectrum-glow: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--color-electric) 35%, transparent) 15%,
-    color-mix(in srgb, var(--color-amethyst) 50%, transparent) 30%,
-    color-mix(in srgb, var(--color-neon) 60%, transparent) 42%,
-    color-mix(in srgb, var(--cw-horus-accent) 70%, transparent) 50%,
-    color-mix(in srgb, var(--color-neon) 60%, transparent) 58%,
-    color-mix(in srgb, var(--color-amethyst) 50%, transparent) 70%,
-    color-mix(in srgb, var(--color-electric) 35%, transparent) 85%,
-    transparent 100%
-  );
-  --spectrum-fade: 400ms;
-  --spectrum-breath: 0.04;
-  --spectrum-breath-period: 3200ms;
-  --spectrum-shimmer: 12deg;
-  --spectrum-shimmer-period: 3600ms;
-  --spectrum-bloom: 0.3;
+  /* Typography */
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* code blocks in Markdown (Shiki "css-variables" theme, astro.config.mjs) */
-  --astro-code-foreground: var(--color-bone);
-  --astro-code-background: var(--color-obsidian);
-  --astro-code-token-comment: var(--color-ash);
-  --astro-code-token-keyword: var(--color-neon);
-  --astro-code-token-string: var(--cw-horus-accent);
-  --astro-code-token-string-expression: var(--cw-horus-accent);
-  --astro-code-token-constant: var(--color-neon);
-  --astro-code-token-function: var(--color-bone);
-  --astro-code-token-parameter: var(--color-bone);
-  --astro-code-token-punctuation: var(--color-ash);
-  --astro-code-token-link: var(--color-neon);
-
-  /* type */
-  --font-display: "Anton", Impact, "Arial Narrow", sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-
-  --text-xs: 0.75rem;
+  /* Fluid Scale */
+  --text-xs: 0.72rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
-  --text-3xl: clamp(2rem, 4vw, 2.75rem);
-  --text-hero: clamp(3rem, 10vw, 6.5rem);
-  --text-section: clamp(3rem, 7vw, 6rem);
-  --text-display: clamp(4rem, 10vw, 8.5rem);
-  --text-giant: clamp(5.5rem, 15vw, 15rem);
+  --text-xl: clamp(1.25rem, 1.8vw, 1.65rem);
+  --text-h2: clamp(2.25rem, 4.8vw, 4.25rem);
+  --text-display: clamp(2.85rem, 6.2vw, 5.5rem);
+  --text-metric: clamp(3.25rem, 6.2vw, 5.75rem);
 
-  --leading-display: 0.9;
-  --leading-tight: 1.1;
-  --leading-body: 1.6;
-  --tracking-wordmark: -0.03em;
+  /* Spacing & Layout */
+  --header-h: 4.5rem;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --container-max: 90rem;
 
-  /* space: 4px scale */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-24: 6rem;
-
-  /* layout */
-  --content-max: 72rem;
-  --measure: 68ch; /* line length of long-form text (research posts) */
-  --content-wide: 87rem;
-  --header-height: 4.75rem; /* sticky header incl. its top offset; heroes slide under it */
-  --gutter: clamp(1rem, 4vw, 2.5rem);
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 32px;
-  --radius-pill: 999px;
-
-  /* motion */
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --dur-fast: 180ms;
+  --dur-med: 420ms;
+  --dur-slow: 720ms;
 }

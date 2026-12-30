@@ -1,0 +1,468 @@
+---
+import { publishedCves } from "../data/cves";
+
+interface Props {
+  defaultExpanded?: boolean;
+}
+
+const { defaultExpanded = false } = Astro.props;
+const highCount = publishedCves.filter((c) => c.severity === "high").length;
+const mediumCount = publishedCves.filter((c) => c.severity === "medium").length;
+---
+
+<section
+  class="cves"
+  id="cves"
+  data-default-expanded={defaultExpanded ? "true" : "false"}
+  aria-labelledby="cves-title"
+>
+  <div class="cves__inner">
+    <div class="cves__head reveal">
+      <div>
+        <span class="kicker cves__kicker">CNA: VulnCheck &middot; Published on cve.org</span>
+        <h2 id="cves-title" class="cves__title">
+          Published CVEs.
+        </h2>
+      </div>
+
+      <div class="cves__filters" role="group" aria-label="Filter CVEs by severity">
+        <button
+          type="button"
+          class="filter-btn is-active"
+          data-cve-filter="all"
+          aria-pressed="true"
+        >
+          ALL ({publishedCves.length})
+        </button>
+        <button type="button" class="filter-btn" data-cve-filter="high" aria-pressed="false">
+          HIGH ({highCount})
+        </button>
+        <button type="button" class="filter-btn" data-cve-filter="medium" aria-pressed="false">
+          MEDIUM ({mediumCount})
+        </button>
+      </div>
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="cves-title" class="table-wrapper">
+      <table class="cve-table">
+        <caption class="sr-only">
+          13 published CVE records attributed to F3NRI, backed by cve.org and VulnCheck advisories
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">CVE ID</th>
+            <th scope="col">Product / Vendor</th>
+            <th scope="col">Severity</th>
+            <th scope="col">CVSS 3.1 / 4.0</th>
+            <th scope="col">CWE &amp; Fix</th>
+            <th scope="col">Published</th>
+            <th scope="col">Links</th>
+          </tr>
+        </thead>
+        <tbody>
+          {publishedCves.map((cve, idx) => (
+            <tr
+              class="cve-row"
+              data-severity={cve.severity}
+              data-index={idx}
+              hidden={!defaultExpanded && idx >= 5}
+            >
+              <th scope="row" class="cve-row__id mono">
+                <a href={cve.cveUrl} target="_blank" rel="noopener noreferrer">
+                  {cve.id}
+                </a>
+                <p class="cve-row__summary">{cve.summary}</p>
+              </th>
+              <td class="cve-row__prod">
+                <strong>{cve.product}</strong>
+                <span class="cve-row__vendor mono">{cve.vendor}</span>
+              </td>
+              <td>
+                <span class={`sev-badge sev-badge--${cve.severity} mono`}>{cve.severity}</span>
+              </td>
+              <td class="mono cve-row__scores">
+                <span>{cve.cvss31}</span>
+                <span class="cve-row__sep">/</span>
+                <span>{cve.cvss40}</span>
+              </td>
+              <td class="mono cve-row__fix">
+                <span>{cve.cwe}</span>
+                <span class="cve-row__ver">
+                  {cve.affected} &rarr; {cve.fixed}
+                </span>
+              </td>
+              <td class="mono cve-row__date">{cve.published}</td>
+              <td class="cve-row__links mono">
+                <a href={cve.cveUrl} target="_blank" rel="noopener noreferrer">
+                  cve.org &nearr;
+                </a>
+                <a href={cve.vulncheckUrl} target="_blank" rel="noopener noreferrer">
+                  VulnCheck &nearr;
+                </a>
+                {cve.writeupSlug && (
+                  <a href={`/research/${cve.writeupSlug}`} class="cve-row__writeup">
+                    write-up &rarr;
+                  </a>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cves__footer" hidden={defaultExpanded}>
+      <button
+        type="button"
+        class="btn btn--ghost-light"
+        id="cve-toggle-btn"
+        aria-expanded={defaultExpanded ? "true" : "false"}
+      >
+        <span id="cve-toggle-label">
+          {defaultExpanded ? "Collapse ledger" : `Show all ${publishedCves.length} CVEs`}
+        </span>
+        <span class="btn__arrow" aria-hidden="true">
+          &rarr;
+        </span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cves {
+    background: var(--f3nri-dark-elevated);
+    color: var(--ink-light);
+    border-top: 1px solid var(--line-dark);
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  .cves__inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+
+  .cves__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .cves__kicker {
+    color: var(--ink-light-muted);
+    margin-bottom: 1rem;
+  }
+
+  .cves__title {
+    font-size: var(--text-h2);
+  }
+
+  .cves__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .cves__footer {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 1.75rem;
+  }
+
+  .cves__footer[hidden] {
+    display: none;
+  }
+
+  .filter-btn {
+    padding: 0.55rem 0.9rem;
+    background: transparent;
+    border: 1px solid var(--line-dark);
+    color: var(--ink-light-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+  }
+
+  .filter-btn:hover {
+    border-color: rgba(255, 255, 255, 0.35);
+    color: var(--ink-light);
+  }
+
+  .filter-btn.is-active {
+    background: var(--f3nri-accent-bg);
+    border-color: var(--f3nri-accent-bg);
+    color: #fff;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border-top: 1px solid var(--line-dark);
+    container-type: inline-size;
+  }
+
+  .cve-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+  }
+
+  .cve-table thead th {
+    padding: 0.95rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--f3nri-steel);
+    border-bottom: 1px solid var(--line-dark);
+    white-space: nowrap;
+  }
+
+  .cve-row th,
+  .cve-row td {
+    padding: 1.15rem 0.85rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line-dark);
+    transition: background-color var(--dur-fast) ease;
+  }
+
+  .cve-row:hover th,
+  .cve-row:hover td {
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .cve-row[hidden] {
+    display: none;
+  }
+
+  .cve-row__id {
+    min-width: 18rem;
+    max-width: 26rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+  }
+
+  .cve-row__id a {
+    color: var(--ink-light);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    padding-bottom: 1px;
+    transition:
+      color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease;
+  }
+
+  .cve-row__id a:hover {
+    color: var(--f3nri-accent);
+    border-color: var(--f3nri-accent);
+  }
+
+  .cve-row__summary {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 400;
+    line-height: 1.48;
+    color: var(--ink-light-muted);
+    letter-spacing: 0;
+  }
+
+  .cve-row__prod {
+    white-space: nowrap;
+    font-size: 0.9rem;
+  }
+
+  .cve-row__vendor {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.68rem;
+    color: var(--f3nri-steel);
+  }
+
+  .sev-badge {
+    display: inline-block;
+    padding: 0.22rem 0.5rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+
+  .sev-badge--high {
+    background: var(--f3nri-accent-dim);
+    border-color: var(--f3nri-accent);
+    color: #ff6b67;
+  }
+
+  .sev-badge--medium {
+    background: rgba(216, 224, 232, 0.08);
+    border-color: rgba(216, 224, 232, 0.28);
+    color: var(--f3nri-ice-steel);
+  }
+
+  .cve-row__scores {
+    white-space: nowrap;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-light);
+  }
+
+  .cve-row__sep {
+    color: var(--f3nri-steel);
+    margin-inline: 0.2rem;
+  }
+
+  .cve-row__fix {
+    white-space: nowrap;
+    font-size: 0.78rem;
+    color: var(--f3nri-ice-steel);
+  }
+
+  .cve-row__ver {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.68rem;
+    color: var(--f3nri-steel);
+  }
+
+  .cve-row__date {
+    white-space: nowrap;
+    font-size: 0.76rem;
+    color: var(--ink-light-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cve-row__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    white-space: nowrap;
+    font-size: 0.7rem;
+  }
+
+  .cve-row__links a {
+    color: var(--f3nri-ice-steel);
+    transition: color var(--dur-fast) ease;
+  }
+
+  .cve-row__links a:hover {
+    color: var(--f3nri-accent);
+  }
+
+  .cve-row__writeup {
+    display: inline-block;
+    width: fit-content;
+    margin-top: 0.1rem;
+    padding: 0.16rem 0.45rem;
+    border: 1px solid rgba(229, 57, 53, 0.45);
+    background: rgba(229, 57, 53, 0.08);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ff8a87;
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .cve-row__writeup:hover {
+    background: var(--f3nri-accent);
+    color: #fff;
+  }
+
+  @container (width < 760px) {
+    .cve-table,
+    .cve-table thead,
+    .cve-table tbody,
+    .cve-row,
+    .cve-row th,
+    .cve-row td {
+      display: block;
+    }
+    .cve-table thead {
+      display: none;
+    }
+    .cve-row {
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--line-dark);
+    }
+    .cve-row th,
+    .cve-row td {
+      border-bottom: 0;
+      padding: 0.35rem 0;
+    }
+    .cve-row__id {
+      min-width: 0;
+      max-width: none;
+    }
+    .cve-row__links {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 0.4rem;
+    }
+  }
+</style>
+
+<script>
+  const section = document.getElementById("cves");
+  const filterBtns = document.querySelectorAll<HTMLButtonElement>("[data-cve-filter]");
+  const rows = document.querySelectorAll<HTMLTableRowElement>(".cve-row");
+  const toggleBtn = document.getElementById("cve-toggle-btn") as HTMLButtonElement | null;
+  const toggleLabel = document.getElementById("cve-toggle-label");
+  const footer = toggleBtn?.parentElement;
+
+  let expanded = section?.dataset.defaultExpanded === "true";
+  let activeFilter = "all";
+
+  function applyCveView() {
+    rows.forEach((row) => {
+      const idx = Number(row.dataset.index || "0");
+      if (activeFilter === "all") {
+        row.hidden = !expanded && idx >= 5;
+      } else {
+        row.hidden = row.dataset.severity !== activeFilter;
+      }
+    });
+
+    if (footer) {
+      footer.hidden = activeFilter !== "all";
+    }
+    if (toggleBtn && toggleLabel) {
+      toggleBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      toggleLabel.textContent = expanded ? "Collapse ledger" : `Show all ${rows.length} CVEs`;
+    }
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.dataset.cveFilter || "all";
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      applyCveView();
+    });
+  });
+
+  toggleBtn?.addEventListener("click", () => {
+    expanded = !expanded;
+    applyCveView();
+  });
+
+  applyCveView();
+</script>

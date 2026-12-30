@@ -1,36 +1,72 @@
 ---
 import Base from "../layouts/Base.astro";
-import Wordmark from "../components/Wordmark.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 ---
 
-<Base title="Not found">
-  <section class="nf">
-    <p class="nf__code">404</p>
-    <h1>Nothing here.</h1>
-    <p>The page you asked for does not exist.</p>
-    <a href="/">
-      <Wordmark size="sm" />
-    </a>
-  </section>
+<Base title="404 — F3NRI" description="Page not found.">
+  <SiteHeader />
+  <main class="nf">
+    <div class="nf__inner">
+      <span class="kicker nf__kicker">Error 404</span>
+      <h1 class="nf__title">Nothing here.</h1>
+      <p class="nf__lead">
+        The requested route does not exist or has been moved. Return to the main site or inspect our
+        published research.
+      </p>
+      <div class="nf__actions">
+        <a href="/" class="btn btn--accent">
+          <span>Back to home</span>
+          <span class="btn__arrow" aria-hidden="true">
+            &rarr;
+          </span>
+        </a>
+        <a href="/research" class="btn btn--ghost-light">
+          <span>View research</span>
+        </a>
+      </div>
+    </div>
+  </main>
+  <SiteFooter />
 </Base>
 
 <style>
   .nf {
-    min-height: 100vh;
+    background: var(--f3nri-dark);
+    color: var(--ink-light);
+    min-height: calc(70svh - var(--header-h));
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: var(--space-4);
-    padding: var(--gutter);
-    text-align: center;
+    padding-block: clamp(4rem, 10vw, 8rem);
   }
-  .nf__code {
-    margin: 0;
-    font-family: var(--font-mono);
-    color: var(--accent);
+
+  .nf__inner {
+    max-width: var(--container-max);
+    width: 100%;
+    margin: 0 auto;
+    padding-inline: var(--gutter);
   }
-  .nf a {
-    text-decoration: none;
+
+  .nf__kicker {
+    color: var(--ink-light-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .nf__title {
+    font-size: var(--text-display);
+  }
+
+  .nf__lead {
+    margin: 1.5rem 0 2.25rem;
+    max-width: 34rem;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--ink-light-muted);
+  }
+
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 </style>

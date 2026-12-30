@@ -1,43 +1,76 @@
 ---
-/**
- * Full-bleed gradient hero (docs/DESIGN.md, "Hero"). Holds the page's only h1.
- * `title` may contain "\n" for a deliberate line break.
- * Slots: "lead" (one paragraph), "actions" (buttons).
- */
-import Pill from "./Pill.astro";
-import { accentStyle, colorways, gradientSrcset, type Colorway } from "../lib/colorways";
-
-interface Props {
-  colorway: Colorway;
-  label: string;
-  title: string;
-  titleSize?: "display" | "giant";
-}
-const { colorway, label, title, titleSize = "display" } = Astro.props;
-const { image } = colorways[colorway];
 ---
 
-<section class="hero grain" style={accentStyle(colorway)}>
-  <img
-    class="hero__bg"
-    src={image.large}
-    srcset={gradientSrcset(colorway)}
-    sizes="100vw"
-    alt=""
-    width="1920"
-    height="1080"
-    fetchpriority="high"
-    decoding="async"
-  />
-  <div class="hero__content">
-    <Pill label={label} />
-    <h1 class:list={["hero__title", `hero__title--${titleSize}`]}>{title}</h1>
-    <div class="hero__row">
-      <div class="hero__lead">
-        <slot name="lead" />
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <div class="hero__eyebrow">
+        <span class="kicker">research &middot; tools &middot; intel</span>
       </div>
+
+      <h1 id="hero-title" class="hero__title">
+        Break the chain
+        <br />
+        before it breaks you.
+      </h1>
+
+      <p class="hero__lead">
+        F3NRI is an independent security research team. We study threats, build the tools to catch
+        them, and publish verified findings with zero noise.
+      </p>
+
       <div class="hero__actions">
-        <slot name="actions" />
+        <a href="#work" class="btn btn--accent">
+          <span>See the work</span>
+          <span class="btn__arrow" aria-hidden="true">
+            &rarr;
+          </span>
+        </a>
+        <a href="#horus" class="btn btn--ghost-light">
+          <span>Meet Horus</span>
+        </a>
+      </div>
+
+      <div class="hero__proof" aria-label="Standards and registries">
+        <span class="hero__proof-item">CVE.ORG</span>
+        <span class="hero__proof-dot" aria-hidden="true">
+          /
+        </span>
+        <span class="hero__proof-item">VULNCHECK CNA</span>
+        <span class="hero__proof-dot" aria-hidden="true">
+          /
+        </span>
+        <span class="hero__proof-item">GITHUB</span>
+        <span class="hero__proof-dot" aria-hidden="true">
+          /
+        </span>
+        <span class="hero__proof-item">AGPL-3.0</span>
+        <span class="hero__proof-dot" aria-hidden="true">
+          /
+        </span>
+        <span class="hero__proof-item">RFC 9116</span>
+      </div>
+    </div>
+
+    <div class="hero__visual">
+      <canvas
+        id="hyena-matrix"
+        class="hero__canvas"
+        aria-label="Interactive dot-matrix visualization of the F3NRI hyena emblem"
+        role="img"
+      ></canvas>
+      <div class="hero__visual-meta mono">
+        <span>
+          <span class="pulse-dot" aria-hidden="true"></span> LIVE DOT-MATRIX // HYENA-01
+        </span>
+        <button
+          type="button"
+          class="hero__motion-toggle"
+          id="hero-motion-toggle"
+          aria-label="Pause hero canvas animation"
+        >
+          PAUSE
+        </button>
       </div>
     </div>
   </div>
@@ -45,70 +78,336 @@ const { image } = colorways[colorway];
 
 <style>
   .hero {
-    display: flex;
-    align-items: flex-end;
-    min-height: clamp(36rem, 100svh, 53.75rem);
-    margin-top: calc(-1 * var(--header-height));
-    padding: calc(var(--header-height) + var(--space-16)) var(--gutter) var(--space-16);
+    position: relative;
+    background: var(--f3nri-dark);
+    border-bottom: 1px solid var(--line-dark);
     overflow: hidden;
   }
-  /* darker floor so the lead text always reads */
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: linear-gradient(to top, var(--scrim), transparent 55%);
-  }
-  .hero__bg {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .hero__content {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: var(--content-max);
+
+  .hero__inner {
+    max-width: var(--container-max);
     margin: 0 auto;
+    padding-inline: var(--gutter);
+    min-height: calc(100svh - var(--header-h));
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: stretch;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .hero__copy {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    justify-content: center;
+    padding-block: clamp(3.5rem, 8vh, 6rem) clamp(2rem, 5vh, 3.5rem);
   }
+
+  .hero__eyebrow {
+    margin-bottom: 1.75rem;
+    color: var(--ink-light-muted);
+  }
+
   .hero__title {
-    color: var(--text-on-media);
-    text-shadow: var(--glow-text);
-    white-space: pre-line;
-  }
-  .hero__title--display {
     font-size: var(--text-display);
+    font-weight: 500;
+    color: var(--ink-light);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    max-width: 13ch;
   }
-  .hero__title--giant {
-    font-size: var(--text-giant);
-    line-height: 0.82;
-  }
-  .hero__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-8);
-  }
+
   .hero__lead {
-    max-width: 34rem;
-    font-size: var(--text-lg);
-    line-height: 1.55;
-    color: var(--text-on-media);
+    margin: 1.75rem 0 0;
+    max-width: 31rem;
+    font-size: var(--text-base);
+    line-height: 1.6;
+    color: var(--ink-light-muted);
   }
-  .hero__lead :global(p) {
-    margin: 0;
-  }
+
   .hero__actions {
+    margin-top: 2.25rem;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: 0.75rem;
+  }
+
+  .hero__proof {
+    margin-top: clamp(3rem, 7vh, 5.5rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-dark);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    color: var(--f3nri-steel);
+  }
+
+  .hero__proof-dot {
+    color: rgba(255, 255, 255, 0.22);
+  }
+
+  .hero__visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(2rem, 5vh, 3.5rem);
+  }
+
+  .hero__canvas {
+    width: 100%;
+    height: clamp(24rem, 66vh, 42rem);
+    display: block;
+    cursor: crosshair;
+  }
+
+  .hero__visual-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line-dark);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--f3nri-steel);
+  }
+
+  .pulse-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--f3nri-accent);
+    margin-right: 0.45rem;
+    vertical-align: middle;
+  }
+
+  .hero__motion-toggle {
+    background: transparent;
+    border: 1px solid var(--line-dark);
+    color: var(--f3nri-ice-steel);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    padding: 0.28rem 0.6rem;
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) ease,
+      color var(--dur-fast) ease;
+  }
+
+  .hero__motion-toggle:hover {
+    border-color: var(--f3nri-accent);
+    color: var(--f3nri-accent);
+  }
+
+  @media (max-width: 62rem) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+      min-height: auto;
+    }
+    .hero__visual {
+      padding-top: 0;
+    }
+    .hero__canvas {
+      height: clamp(19rem, 52vw, 28rem);
+    }
   }
 </style>
+
+<script>
+  const canvas = document.getElementById("hyena-matrix") as HTMLCanvasElement | null;
+  const toggleBtn = document.getElementById("hero-motion-toggle") as HTMLButtonElement | null;
+
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let isPaused = reducedMotion;
+    let rafId = 0;
+
+    if (toggleBtn && reducedMotion) {
+      toggleBtn.textContent = "PLAY";
+      toggleBtn.setAttribute("aria-label", "Play hero canvas animation");
+    }
+
+    interface Dot {
+      x: number;
+      y: number;
+      size: number;
+      tone: number; // 0..1 brightness
+      phase: number;
+    }
+
+    let dots: Dot[] = [];
+    let cssW = 0;
+    let cssH = 0;
+    const pointer = { x: -9999, y: -9999, active: false };
+
+    const img = new Image();
+    img.src = "/brand/hyena-white.png";
+
+    function buildDots() {
+      if (!canvas || !ctx || !img.complete || img.naturalWidth === 0) return;
+      const rect = canvas.getBoundingClientRect();
+      cssW = Math.max(240, Math.floor(rect.width));
+      cssH = Math.max(240, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = cssW * dpr;
+      canvas.height = cssH * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Sample emblem onto an offscreen canvas preserving aspect ratio
+      const off = document.createElement("canvas");
+      const sampleCols = cssW > 520 ? 96 : 68;
+      const sampleRows = Math.round((sampleCols * cssH) / cssW);
+      off.width = sampleCols;
+      off.height = sampleRows;
+      const octx = off.getContext("2d", { willReadFrequently: true });
+      if (!octx) return;
+
+      octx.clearRect(0, 0, sampleCols, sampleRows);
+      const scale = Math.min(
+        (sampleCols * 0.96) / img.naturalWidth,
+        (sampleRows * 0.88) / img.naturalHeight,
+      );
+      const drawW = img.naturalWidth * scale;
+      const drawH = img.naturalHeight * scale;
+      const dx = (sampleCols - drawW) / 2;
+      const dy = (sampleRows - drawH) / 2;
+      octx.drawImage(img, dx, dy, drawW, drawH);
+
+      const data = octx.getImageData(0, 0, sampleCols, sampleRows).data;
+      const cellW = cssW / sampleCols;
+      const cellH = cssH / sampleRows;
+      dots = [];
+
+      for (let r = 0; r < sampleRows; r++) {
+        for (let c = 0; c < sampleCols; c++) {
+          const i = (r * sampleCols + c) * 4;
+          const alpha = (data[i + 3] ?? 0) / 255;
+          const lum = ((data[i] ?? 0) + (data[i + 1] ?? 0) + (data[i + 2] ?? 0)) / (3 * 255);
+          const tone = alpha * lum;
+          if (tone > 0.14) {
+            dots.push({
+              x: (c + 0.5) * cellW,
+              y: (r + 0.5) * cellH,
+              size: Math.max(1.15, Math.min(cellW, cellH) * 0.42 * (0.45 + tone * 0.7)),
+              tone,
+              phase: c * 0.18 + r * 0.12,
+            });
+          } else if ((c + r) % 3 === 0) {
+            // Subtle architectural backdrop grid dots
+            dots.push({
+              x: (c + 0.5) * cellW,
+              y: (r + 0.5) * cellH,
+              size: 0.75,
+              tone: 0,
+              phase: c * 0.08 + r * 0.06,
+            });
+          }
+        }
+      }
+      renderFrame(performance.now());
+    }
+
+    function renderFrame(time: number) {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, cssW, cssH);
+      const t = time * 0.0018;
+
+      for (const d of dots) {
+        let drawX = d.x;
+        let drawY = d.y;
+        let drawS = d.size;
+
+        if (d.tone === 0) {
+          // Subtle field dots
+          const wave = Math.sin(t + d.phase) * 0.5 + 0.5;
+          ctx.fillStyle = `rgba(142, 150, 160, ${0.06 + wave * 0.04})`;
+          ctx.fillRect(drawX, drawY, 1.2, 1.2);
+          continue;
+        }
+
+        const wave = Math.sin(t * 1.4 + d.phase);
+        let distFactor = 0;
+        if (pointer.active) {
+          const dx = d.x - pointer.x;
+          const dy = d.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          const radius = 125;
+          if (dist < radius) {
+            distFactor = 1 - dist / radius;
+            const push = distFactor * distFactor * 14;
+            const ang = Math.atan2(dy, dx);
+            drawX += Math.cos(ang) * push;
+            drawY += Math.sin(ang) * push;
+            drawS *= 1 + distFactor * 0.48;
+          }
+        }
+
+        // Trailing tail & cursor interaction glow crimson #E53935
+        const tailGlow = d.x > cssW * 0.58 ? (d.x / cssW - 0.58) / 0.42 : 0;
+        const crimsonMix = Math.min(1, distFactor * 1.35 + tailGlow * (0.28 + wave * 0.22));
+
+        if (crimsonMix > 0.34) {
+          const alpha = 0.58 + d.tone * 0.42;
+          ctx.fillStyle = `rgba(229, 57, 53, ${alpha.toFixed(2)})`;
+        } else {
+          const brightness = 155 + Math.round(d.tone * 100);
+          const alpha = 0.38 + d.tone * 0.62;
+          ctx.fillStyle = `rgba(${brightness}, ${Math.min(255, brightness + 4)}, ${Math.min(255, brightness + 10)}, ${alpha.toFixed(2)})`;
+        }
+
+        // Square halftone pixel echoing F3NRI's pixel "3" & Good Fella dot aesthetic
+        const half = drawS * 0.5;
+        ctx.fillRect(drawX - half, drawY - half, drawS, drawS);
+      }
+
+      if (!isPaused) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    }
+
+    img.addEventListener("load", () => {
+      buildDots();
+      if (!isPaused) rafId = requestAnimationFrame(renderFrame);
+    });
+
+    if (img.complete) {
+      buildDots();
+      if (!isPaused) rafId = requestAnimationFrame(renderFrame);
+    }
+
+    const resizeObserver = new ResizeObserver(() => buildDots());
+    resizeObserver.observe(canvas);
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      pointer.active = true;
+      if (isPaused) renderFrame(performance.now());
+    });
+
+    canvas.addEventListener("pointerleave", () => {
+      pointer.active = false;
+      if (isPaused) renderFrame(performance.now());
+    });
+
+    toggleBtn?.addEventListener("click", () => {
+      isPaused = !isPaused;
+      if (isPaused) {
+        cancelAnimationFrame(rafId);
+        toggleBtn.textContent = "PLAY";
+        toggleBtn.setAttribute("aria-label", "Play hero canvas animation");
+      } else {
+        toggleBtn.textContent = "PAUSE";
+        toggleBtn.setAttribute("aria-label", "Pause hero canvas animation");
+        rafId = requestAnimationFrame(renderFrame);
+      }
+    });
+  }
+</script>
